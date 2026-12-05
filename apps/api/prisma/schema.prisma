@@ -1,0 +1,218 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+/// One row per kid; id is the Supabase auth user id. Moms never get accounts.
+model User {
+  id           String               @id
+  name         String
+  createdAt    DateTime             @default(now())
+  mom          Mom?
+  invites      Invite[]
+  mutualsA     Mutual[]             @relation("mutualA")
+  mutualsB     Mutual[]             @relation("mutualB")
+  requestsFrom MatchRequest[]       @relation("reqFromUser")
+  requestsTo   MatchRequest[]       @relation("reqToUser")
+  memberships  ConversationMember[]
+
+  @@map("users")
+}
+
+model Invite {
+  code      String   @id
+  inviterId String
+  inviter   User     @relation(fields: [inviterId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedById  String?
+  createdAt DateTime @default(now())
+
+  @@map("invites")
+}
+
+/// Stored once per pair, with userAId < userBId.
+model Mutual {
+  userAId   String
+  userBId   String
+  userA     User     @relation("mutualA", fields: [userAId], references: [id], onDelete: Cascade)
+  userB     User     @relation("mutualB", fields: [userBId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@id([userAId, userBId])
+  @@index([userBId])
+  @@map("mutuals")
+}
+
+/// First name only; lat/lng copied from zip_centroids on save.
+model Mom {
+  id             String             @id @default(uuid())
+  kidId          String             @unique
+  kid            User               @relation(fields: [kidId], references: [id], onDelete: Cascade)
+  firstName      String
+  firstLanguage  String
+  otherLanguages String[]
+  englishLevel   String
+  country        String
+  community      String             @default("")
+  zip            String
+  lat            Float?
+  lng            Float?
+  interviewTopic String             @default("personality")
+  status         String             @default("interviewing")
+  createdAt      DateTime           @default(now())
+  profile        MomProfile?
+  interview      InterviewMessage[]
+  scoresA        MatchScore[]       @relation("scoreA")
+  scoresB        MatchScore[]       @relation("scoreB")
+  requestsFrom   MatchRequest[]     @relation("reqFromMom")
+  requestsTo     MatchRequest[]     @relation("reqToMom")
+
+  @@map("moms")
+}
+
+model MomProfile {
+  momId       String   @id
+  mom         Mom      @relation(fields: [momId], references: [id], onDelete: Cascade)
+  personality String[]
+  hobbies     String[]
+  tagalongs   String[]
+  freeWindows Json
+  summary     String
+  extractedAt DateTime @default(now())
+
+  @@map("mom_profiles")
+}
+
+model InterviewMessage {
+  id        String   @id @default(uuid())
+  momId     String
+  mom       Mom      @relation(fields: [momId], references: [id], onDelete: Cascade)
+  role      String
+  topic     String
+  content   String
+  createdAt DateTime @default(now())
+
+  @@index([momId, createdAt])
+  @@map("interview_messages")
+}
+
+/// Stored once per pair, with momAId < momBId.
+model MatchScore {
+  momAId     String
+  momBId     String
+  momA       Mom      @relation("scoreA", fields: [momAId], references: [id], onDelete: Cascade)
+  momB       Mom      @relation("scoreB", fields: [momBId], references: [id], onDelete: Cascade)
+  score      Int
+  breakdown  Json
+  reason     String?
+  computedAt DateTime @default(now()) @updatedAt
+
+  @@id([momAId, momBId])
+  @@index([momAId, score])
+  @@index([momBId, score])
+  @@map("match_scores")
+}
+
+model MatchRequest {
+  id           String        @id @default(uuid())
+  fromUserId   String
+  toUserId     String
+  fromUser     User          @relation("reqFromUser", fields: [fromUserId], references: [id], onDelete: Cascade)
+  toUser       User          @relation("reqToUser", fields: [toUserId], references: [id], onDelete: Cascade)
+  fromMomId    String
+  toMomId      String
+  fromMom      Mom           @relation("reqFromMom", fields: [fromMomId], references: [id], onDelete: Cascade)
+  toMom        Mom           @relation("reqToMom", fields: [toMomId], references: [id], onDelete: Cascade)
+  status       String        @default("pending")
+  note         String?
+  createdAt    DateTime      @default(now())
+  respondedAt  DateTime?
+  conversation Conversation?
+
+  @@index([fromMomId, toMomId, status])
+  @@index([toUserId, createdAt])
+  @@index([fromUserId, createdAt])
+  @@map("match_requests")
+}
+
+model Conversation {
+  id        String               @id @default(uuid())
+  requestId String               @unique
+  request   MatchRequest         @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  createdAt DateTime             @default(now())
+  members   ConversationMember[]
+  messages  Message[]
+  meetups   Meetup[]
+
+  @@map("conversations")
+}
+
+model ConversationMember {
+  conversationId String
+  userId         String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lastReadAt     DateTime     @default(now())
+
+  @@id([conversationId, userId])
+  @@index([userId])
+  @@map("conversation_members")
+}
+
+model Message {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  senderId       String?
+  kind           String       @default("text")
+  body           String
+  meetupId       String?
+  meetup         Meetup?      @relation(fields: [meetupId], references: [id], onDelete: SetNull)
+  createdAt      DateTime     @default(now())
+
+  @@index([conversationId, createdAt])
+  @@map("messages")
+}
+
+/// Seeded side-by-side catalog. Slugs match the TAGALONGS list in @dd/shared.
+model Activity {
+  slug           String   @id
+  name           String
+  typicalMinutes Int
+  meetups        Meetup[]
+
+  @@map("activities")
+}
+
+model Meetup {
+  id             String       @id @default(uuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  activitySlug   String
+  activity       Activity     @relation(fields: [activitySlug], references: [slug])
+  place          String
+  startsAt       DateTime
+  endsAt         DateTime
+  status         String       @default("proposed")
+  proposedById   String
+  /// { [userId]: { swappedNumbers, wantAgain } }
+  outcome        Json?
+  createdAt      DateTime     @default(now())
+  messages       Message[]
+
+  @@index([conversationId, startsAt])
+  @@map("meetups")
+}
+
+model ZipCentroid {
+  zip String @id
+  lat Float
+  lng Float
+
+  @@map("zip_centroids")
+}

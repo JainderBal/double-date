@@ -1,0 +1,18 @@
+{
+  "name": "double-date",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "postinstall": "npm run build -w @dd/shared",
+    "dev:shared": "npm run dev -w @dd/shared",
+    "dev:api": "npm run dev -w @dd/api",
+    "dev:web": "npm run dev -w @dd/web",
+    "build": "npm run build -w @dd/shared && npm run build -w @dd/api && npm run build -w @dd/web",
+    "typecheck": "npm run typecheck -w @dd/api && npm run typecheck -w @dd/web",
+    "lint": "npm run lint -w @dd/api",
+    "test": "npm test -w @dd/api"
+  }
+}
