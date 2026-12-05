@@ -45,7 +45,7 @@ Needs Node 22.12+ (Node 24 recommended) and a free Supabase project.
    ```bash
    npm run db:seed -w @dd/api
    ```
-   The seed adds the tag-along catalog, Bay Area ZIP centroids and 12 sample kids with finished moms (Punjabi, Gujarati, Hindi, Korean, Vietnamese, Mexican, Filipino, Cantonese, Tamil). Running it again is safe.
+   The seed adds the tag-along catalog, Bay Area ZIP centroids and the sample kids with finished moms from `apps/api/prisma/seed-data.ts`. It validates every tag, ZIP and time first, and running it again is safe. `npm run db:score-matrix -w @dd/api` prints each sample mom's top matches without a database. Guidance for writing more sample data is in [docs/seed-data-prompt.md](docs/seed-data-prompt.md).
 4. **Run.**
    ```bash
    npm run dev:api

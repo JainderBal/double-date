@@ -14,7 +14,8 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
-    "db:link-demo": "tsx prisma/link-demo.ts"
+    "db:link-demo": "tsx prisma/link-demo.ts",
+    "db:score-matrix": "tsx prisma/score-matrix.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.17.0",
