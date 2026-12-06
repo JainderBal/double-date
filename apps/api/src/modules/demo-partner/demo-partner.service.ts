@@ -53,11 +53,11 @@ export class DemoPartnerService {
     }
   }
 
-  /** A real kid wrote in a chat with a sample kid: the sample kid answers. */
+  /** Someone wrote in a chat with a sample kid: the sample kid answers. Their own replies go out as chat.message, not chat.sent, so they never answer themselves. */
   @OnEvent('chat.sent')
   async onText(e: ChatMessageEvent) {
     const m = e.message;
-    if (!this.on() || !m.senderId || SAMPLE_KID.test(m.senderId)) return;
+    if (!this.on() || !m.senderId) return;
     const ctx = await this.repo.conversation(m.conversationId);
     if (!ctx) return;
     const partner = [ctx.request.fromUser, ctx.request.toUser].find((u) => u.id !== m.senderId);
@@ -66,12 +66,12 @@ export class DemoPartnerService {
     await this.say(m.conversationId, partner.id, await this.replyFor(ctx, partner.id));
   }
 
-  /** A real kid proposed a tag-along to a sample kid: the sample kid confirms. */
+  /** Someone proposed a tag-along to a sample kid: the sample kid confirms. (A filmed sample kid, like Daniel, counts too.) */
   @OnEvent('chat.message')
   async onProposal(e: ChatMessageEvent) {
     const m = e.message;
     if (!this.on() || m.kind !== 'meetup' || !m.meetup || m.meetup.status !== 'proposed') return;
-    if (!m.senderId || SAMPLE_KID.test(m.senderId)) return;
+    if (!m.senderId) return;
     const ctx = await this.repo.conversation(m.conversationId);
     const partner = ctx && [ctx.request.fromUser, ctx.request.toUser].find((u) => u.id !== m.senderId);
     if (!partner || !SAMPLE_KID.test(partner.id)) return;
