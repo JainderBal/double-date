@@ -92,7 +92,9 @@ export function Layout() {
       {menu && (
         <Drawer onClose={() => setMenu(false)}>
           <nav className="mb-6 space-y-1.5">
-            <DrawerLink to="/explore" label="Find a friend" sub={`Ask the AI who ${mom} should meet`} />
+            <DrawerLink to="/explore" home label="Home" sub="Your inbox and meetups" onGo={() => setMenu(false)} />
+            <DrawerLink to="/explore" state={{ step: 'compose' }} label="Find a friend" sub={`Ask the AI who ${mom} should meet`} onGo={() => setMenu(false)} />
+            <DrawerLink to="/chats" label="All messages" sub="Every conversation and request" badge={unread + pending} />
             <DrawerLink to="/mom" label={`Get to know ${mom}`} sub="Questions from other kids" badge={asked} />
             <DrawerLink to="/me" label="Your circle" sub="Mutuals and invites" />
           </nav>
@@ -136,9 +138,12 @@ function Drawer({ onClose, children }: { onClose: () => void; children: ReactNod
   );
 }
 
-function DrawerLink({ to, label, sub, badge = 0 }: { to: string; label: string; sub: string; badge?: number }) {
+/** `onGo` closes the menu even when the link stays on the same page (Home and Find a friend are both Explore). */
+function DrawerLink({ to, state, home, label, sub, badge = 0, onGo }: {
+  to: string; state?: { step: string }; home?: boolean; label: string; sub: string; badge?: number; onGo?: () => void;
+}) {
   return (
-    <Link to={to} className="glass flex items-center gap-3 rounded-[20px] px-4 py-3 transition active:scale-[0.99]">
+    <Link to={to} state={home ? { step: 'home' } : state} onClick={onGo} className="glass flex items-center gap-3 rounded-[20px] px-4 py-3 transition active:scale-[0.99]">
       <span className="min-w-0 flex-1">
         <span className="block text-[15px] font-medium">{label}</span>
         <span className="block truncate text-[12px] text-muted">{sub}</span>

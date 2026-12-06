@@ -81,7 +81,7 @@ export function Chat() {
   return (
     <div className="fixed inset-x-0 top-0 bottom-0 z-30 mx-auto bg-mist/40 pt-[var(--safe-top,0px)] backdrop-blur-[1px] flex max-w-md flex-col">
       <header className="glass glass-strong mx-3 mt-3 flex items-center gap-2.5 rounded-[26px] py-2 pl-1.5 pr-2">
-        <Link to="/chats" aria-label="Back" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-2xl text-muted transition hover:bg-white">‹</Link>
+        <Link to="/explore" state={{ step: 'home' }} aria-label="Back to home" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-2xl text-muted transition hover:bg-white">‹</Link>
         {conv && <KidFace kid={conv.otherKid} size={34} />}
         <div className="min-w-0 flex-1">
           <p className="truncate text-[15px] font-medium">{conv ? `${conv.myMom.firstName} + ${conv.otherMom.firstName}` : 'Chat'}</p>
