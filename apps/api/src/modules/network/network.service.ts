@@ -113,6 +113,7 @@ function toUpdate(q: AnsweredQuestion): AskUpdateView {
     topic: q.ask.topic,
     momId: q.mom.id,
     momFirstName: q.mom.firstName,
+    kidId: q.kid.id,
     kidName: q.kid.name,
     answer: q.answer as Answer,
     detail: q.detail,

@@ -36,7 +36,7 @@ export class NetworkRepository {
   questionFor(id: string, kidId: string) {
     return this.db.askQuestion.findFirst({
       where: { id, kidId },
-      include: { mom: firstName, kid: name, ask: { select: { askerId: true, topic: true } } },
+      include: { mom: firstName, kid: { select: { id: true, name: true } }, ask: { select: { askerId: true, topic: true } } },
     });
   }
 
@@ -48,7 +48,7 @@ export class NetworkRepository {
     return this.db.askQuestion.findMany({
       where: { ask: { askerId }, answer: { not: null }, answeredAt: { gte: since } },
       orderBy: { answeredAt: 'desc' },
-      include: { mom: firstName, kid: name, ask: { select: { topic: true } } },
+      include: { mom: firstName, kid: { select: { id: true, name: true } }, ask: { select: { topic: true } } },
     });
   }
 

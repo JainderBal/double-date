@@ -33,7 +33,7 @@ export class LlmClient {
     try {
       res = await fetch(ENDPOINT, {
         method: 'POST',
-        headers: { Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json', 'X-Title': 'Double Date' },
+        headers: { Authorization: `Bearer ${this.key}`, 'Content-Type': 'application/json', 'X-Title': 'Eomma' },
         body: JSON.stringify({
           model: this.model,
           messages: [{ role: 'system', content: system }, ...messages],

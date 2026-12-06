@@ -28,6 +28,26 @@ export class MutualRepository {
     return rows.map((r) => (r.userAId === userId ? r.userBId : r.userAId));
   }
 
+  /** Every mutual pair that touches any of these kids. */
+  pairsTouching(ids: string[]) {
+    return this.db.mutual.findMany({
+      where: { OR: [{ userAId: { in: ids } }, { userBId: { in: ids } }] },
+      select: { userAId: true, userBId: true },
+    });
+  }
+
+  names(ids: string[]) {
+    return this.db.user.findMany({ where: { id: { in: ids } }, select: { id: true, name: true } });
+  }
+
+  /** Country and community of these kids' moms, for avatars. */
+  momCultures(kidIds: string[]) {
+    return this.db.mom.findMany({
+      where: { kidId: { in: kidIds } },
+      select: { id: true, kidId: true, country: true, community: true, kid: { select: { photoUrl: true } } },
+    });
+  }
+
   usersWithMoms(ids: string[]) {
     return this.db.user.findMany({
       where: { id: { in: ids } },

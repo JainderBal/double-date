@@ -1,9 +1,11 @@
+import { VoxelAvatar } from '../components/VoxelAvatar';
+import { tagLabel } from '@dd/shared';
 import type { AboutHerView, AskResult, AskSent, AskUpdateView, ExploreItem } from '@dd/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
 import { Link, Navigate } from 'react-router';
 import { moveBackdrop } from '../components/Backdrop';
-import { Avatars, Branch, Drift, Node, Thinking, Wire, sceneFor, transition, vt } from '../components/flow';
+import { Avatars, Drift, Thinking, Wire, sceneFor, transition, vt } from '../components/flow';
 import { Empty, ErrorNote, Eyebrow, Halo, SendButton, Spinner } from '../components/ui';
 import { api } from '../lib/api';
 import { country } from '../lib/format';
@@ -18,18 +20,19 @@ const SUGGESTIONS = [
   'Free on Saturday mornings', 'Lives close by', 'Likes to cook', 'Into gardening',
 ];
 
-type Stage = 'home' | 'compose' | 'thinking' | 'card' | 'branch';
+type Stage = 'home' | 'compose' | 'thinking' | 'card';
 interface Deck { ids: string[]; lines: Record<string, string>; known: Record<string, boolean> }
 
 /** Where the holographic band sits for each stage, like the video's shifting light. */
 const BAND: Record<Stage, [number, number, number]> = {
-  home: [0, -10, 1], compose: [0, 60, 0.95], thinking: [0, 170, 0.9], card: [0, 230, 0.95], branch: [0, 320, 0.9],
+  home: [0, -10, 1], compose: [0, 60, 0.95], thinking: [0, 170, 0.9], card: [0, 230, 0.95],
 };
 
 // Survives leaving the tab, so coming back shows the last result instead of starting over.
-const memory: { stage: Stage; deck: Deck | null; focus: number; criteria: string[]; result: AskResult | null } = {
-  stage: 'home', deck: null, focus: 0, criteria: [], result: null,
+const memory: { stage: Stage; deck: Deck | null; focus: number; more: number; criteria: string[]; result: AskResult | null } = {
+  stage: 'home', deck: null, focus: 0, more: 0, criteria: [], result: null,
 };
+const STEP = 1; // matches added to the chain per tap
 
 /**
  * Explore as an agent: say what she's looking for, watch it think, get a card. Keep adding to the ask (or take
@@ -53,16 +56,21 @@ export function Explore() {
   const updates = useQuery({ queryKey: ['updates'], queryFn: api.updates, enabled: ready });
   const questions = useQuery({ queryKey: ['questions'], queryFn: api.questions, enabled: ready });
 
-  const restored = memory.deck && (memory.stage === 'card' || memory.stage === 'branch') ? memory.stage : 'home';
+  const restored: Stage = memory.deck && memory.stage === 'card' ? 'card' : 'home';
   const [stage, setStage] = useState<Stage>(restored);
   const [deck, setDeck] = useState<Deck | null>(restored === 'home' ? null : memory.deck);
   const [focus, setFocus] = useState(memory.focus);
+  const [more, setMore] = useState(restored === 'home' ? 0 : memory.more); // how far down the chain you've gone
+  const chainEnd = useRef<HTMLDivElement>(null);
   const [criteria, setCriteria] = useState<string[]>(restored === 'home' ? [] : memory.criteria);
   const [result, setResult] = useState<AskResult | null>(restored === 'home' ? null : memory.result);
-  const [open, setOpen] = useState(false);
+  const [openId, setOpenId] = useState<string | null>(null);
+  const open = openId !== null;
   const ask = useMutation({ mutationFn: (c: string[]) => api.ask(c), onSuccess: setResult });
 
-  useEffect(() => { Object.assign(memory, { stage, deck, focus, criteria, result }); }, [stage, deck, focus, criteria, result]);
+  useEffect(() => { Object.assign(memory, { stage, deck, focus, more, criteria, result }); }, [stage, deck, focus, more, criteria, result]);
+  // Each new match in the chain slides into view.
+  useEffect(() => { if (more) chainEnd.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [more]);
   useEffect(() => moveBackdrop(open ? null : BAND[stage]), [stage, open]);
 
   // Answers to your asks are marked seen a moment after you've had a chance to see them on home.
@@ -78,6 +86,9 @@ export function Explore() {
   const byId = useMemo(() => new Map((feed.data ?? []).map((i) => [i.momId, i])), [feed.data]);
   const cards = (deck?.ids ?? []).map((id) => byId.get(id)).filter((i): i is ExploreItem => !!i);
   const current = cards[focus] ?? cards[0];
+  const rest = cards.filter((c) => c.momId !== current?.momId);
+  const chain = rest.slice(0, more);
+  const opened = openId ? byId.get(openId) : undefined;
 
   if (me.isPending) return <Spinner />;
   if (!ready) return <Navigate to="/" replace />;
@@ -94,7 +105,7 @@ export function Explore() {
     setResult(null);
     if (next.length) ask.mutate(next);
     transition(() => {
-      setOpen(false);
+      setOpenId(null);
       setCriteria(next);
       setStage('thinking');
     });
@@ -111,7 +122,7 @@ export function Explore() {
   };
   const remove = (i: number) => run(criteria.filter((_, n) => n !== i));
   const restart = () => transition(() => {
-    setOpen(false);
+    setOpenId(null);
     setCriteria([]);
     setResult(null);
     setStage('compose');
@@ -129,14 +140,11 @@ export function Explore() {
     transition(() => {
       setDeck(next);
       setFocus(0);
+      setMore(0);
       setStage('card');
     });
   }
 
-  const pick = (id: string) => transition(() => {
-    setFocus(Math.max(0, cards.findIndex((c) => c.momId === id)));
-    setStage('card');
-  });
 
   /** Straight to one mom's card, e.g. from "Simran says Harpreet loves salsa". */
   function meet(u: AskUpdateView) {
@@ -222,7 +230,7 @@ export function Explore() {
         </>
       )}
 
-      {(stage === 'card' || stage === 'branch') && !current && (
+      {stage === 'card' && !current && (
         <div className="mt-6 animate-rise">
           <Empty title="No matches yet">
             Matches come from your mutuals' moms. <Link className="font-medium text-iris" to="/me">Invite a mutual</Link> and
@@ -231,44 +239,47 @@ export function Explore() {
         </div>
       )}
 
-      {(stage === 'card' || stage === 'branch') && result?.asked && <AskedNote asked={result.asked} />}
+      {stage === 'card' && result?.asked && <AskedNote asked={result.asked} />}
 
       {stage === 'card' && current && (
         <>
           <Wire />
           <MatchCard
-            key={current.momId} item={current} line={lineFor(current)} mom={mom} named={!open}
-            guess={deck?.known[current.momId] === false} onOpen={() => transition(() => setOpen(true))}
+            key={current.momId} item={current} line={lineFor(current)} named={openId !== current.momId}
+            guess={deck?.known[current.momId] === false} onOpen={() => transition(() => setOpenId(current.momId))}
           />
-          <Wire delay={400} />
-          <button type="button" onClick={() => go('branch')} aria-label="Show two more" className="mx-auto -mt-1 flex animate-rise flex-col items-center [animation-delay:500ms]">
-            <Halo size={104}>
-              <span className="glass flex h-11 w-11 items-center justify-center rounded-full text-xl font-light text-ink/70 transition hover:scale-105">+</span>
-            </Halo>
-          </button>
           {refine.length > 0 && (
-            <div className="animate-rise [animation-delay:650ms]">
+            <div className="mt-3 animate-rise [animation-delay:650ms]">
               <p className="mb-1 text-center text-[12px] text-muted">Add to what she's looking for</p>
               <Drift items={refine.map((r) => ({ key: r, label: `+ ${r}` }))} onPick={add} />
             </div>
           )}
+          {/* One chain down: each tap adds the next match below, and you can scroll back up through them. */}
+          {chain.map((c) => (
+            <div key={c.momId} className="animate-rise">
+              <Wire />
+              <NextCard item={c} line={lineFor(c)} named={openId !== c.momId} onOpen={() => transition(() => setOpenId(c.momId))} />
+            </div>
+          ))}
+          <div ref={chainEnd}>
+            <Wire delay={400} />
+            {more < rest.length ? (
+              <button
+                type="button" onClick={() => setMore((m) => Math.min(rest.length, m + STEP))}
+                className="glass mx-auto -mt-1 flex animate-rise items-center gap-2 rounded-full py-2 pl-4 pr-3 text-[13.5px] font-medium text-ink/80 transition hover:bg-white/85 active:scale-95 [animation-delay:500ms]"
+              >
+                Next match
+                <span className="rounded-full bg-ink/8 px-2 py-0.5 text-[11px] font-normal text-muted">{rest.length - more} more</span>
+              </button>
+            ) : (
+              <p className="mx-auto -mt-1 w-fit animate-rise rounded-full bg-white/50 px-4 py-2 text-[12.5px] text-muted">
+                That's everyone in your network for now
+              </p>
+            )}
+          </div>
           {result?.source === 'keywords' && (
             <p className="mt-2 animate-rise-sm text-center text-[11px] text-muted">The AI is offline, so this was matched on keywords.</p>
           )}
-        </>
-      )}
-
-      {stage === 'branch' && current && (
-        <>
-          <Wire />
-          <MatchCard key={current.momId} item={current} line={lineFor(current)} mom={mom} small onOpen={() => go('card')} />
-          <div className="flex justify-center"><Node className="-mt-1" /></div>
-          <Branch />
-          <div className="flex justify-between px-[6%]">
-            {[1, 2].map((n) => cards[(focus + n) % cards.length]).filter((c, n, all) => c && c.momId !== current.momId && all.indexOf(c) === n).map((c, n) => (
-              <Mini key={c.momId} item={c} delay={900 + n * 450} onPick={() => pick(c.momId)} />
-            ))}
-          </div>
         </>
       )}
 
@@ -282,8 +293,8 @@ export function Explore() {
 
       <ErrorNote error={feed.error ?? (ask.error && stage !== 'thinking' ? ask.error : null)} />
 
-      {open && current && (
-        <Detail item={current} line={lineFor(current)} mom={mom} onClose={() => transition(() => setOpen(false))} />
+      {opened && (
+        <Detail item={opened} line={lineFor(opened)} mom={mom} onClose={() => transition(() => setOpenId(null))} />
       )}
     </div>
   );
@@ -351,7 +362,7 @@ function AskedNote({ asked }: { asked: AskSent }) {
   const who = names.length > 2 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(' and ');
   return (
     <div className="mx-auto mt-3 flex w-[88%] animate-rise items-center gap-3 rounded-[20px] border border-white/70 bg-white/45 px-3 py-2.5 backdrop-blur-xl">
-      <Avatars names={names} className="shrink-0" />
+      <Avatars people={asked.kids.map((k) => ({ id: k.id, name: k.name, kind: 'kid' as const }))} className="shrink-0" />
       <p className="text-[12.5px] leading-snug text-ink/80">
         Nobody's profile says <span className="font-medium">{asked.topic}</span> yet, so I asked {who}. Their answers show up on your home screen.
       </p>
@@ -367,8 +378,8 @@ function Update({ u, canMeet, onMeet }: { u: AskUpdateView; canMeet: boolean; on
       : `${kid} isn't sure if ${u.momFirstName} is into ${u.topic}`;
   return (
     <div className={`glass flex items-center gap-3 rounded-[22px] px-3.5 py-3 ${u.answer === 'yes' ? '' : 'opacity-75'}`}>
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#D39ABE] to-[#AE87AA] text-[13px] font-semibold text-white">
-        {kid.slice(0, 1)}
+      <span className="relative flex shrink-0">
+        <VoxelAvatar id={u.kidId} kind="kid" name={kid} size={36} />
         {!u.seen && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-iris" aria-label="New" />}
       </span>
       <p className="min-w-0 flex-1 text-[14px] leading-snug">
@@ -431,8 +442,8 @@ function Composer({ stage, mom, busy, onFocus, onSubmit }: {
 /** The result card: a photo-like scene, the copy front and centre, an Open button. */
 /** `named` gives it the morph name; off while the full-screen card holds that name, since names must be unique. */
 /** `guess` marks her as the closest so far, when nothing we know says she fits the ask yet. */
-function MatchCard({ item, line, mom, small, named = true, guess, onOpen }: {
-  item: ExploreItem; line: string; mom: string; small?: boolean; named?: boolean; guess?: boolean; onOpen: () => void;
+function MatchCard({ item, line, small, named = true, guess, onOpen }: {
+  item: ExploreItem; line: string; small?: boolean; named?: boolean; guess?: boolean; onOpen: () => void;
 }) {
   return (
     <div className="materialize relative mx-auto transition-[width] duration-700" style={{ width: small ? '54%' : '80%', ...(named ? vt(`card-${item.momId}`) : {}) }}>
@@ -442,7 +453,10 @@ function MatchCard({ item, line, mom, small, named = true, guess, onOpen }: {
       >
         <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
         {guess && !small && <span className="absolute left-4 top-4 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[11px] backdrop-blur-xl">Closest so far</span>}
-        <span className="relative text-[10px] uppercase tracking-[0.16em] text-white/70">{item.kidName}'s mom</span>
+        <span className="relative flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-white/70">
+          <VoxelAvatar id={item.kidId} kind="kid" name={item.kidName} size={small ? 22 : 28} />
+          {item.kidName}'s mom
+        </span>
         <span className={`relative mt-1 font-semibold leading-[1.02] tracking-[-0.02em] ${small ? 'text-[20px]' : 'text-[30px]'}`}>{item.firstName}</span>
         <span className={`relative mt-2 text-white/90 ${small ? 'line-clamp-3 text-[11.5px] leading-snug' : 'text-[15.5px] leading-snug'}`}>{line}</span>
         {!small && (
@@ -451,33 +465,50 @@ function MatchCard({ item, line, mom, small, named = true, guess, onOpen }: {
           </span>
         )}
       </button>
-      <Avatars names={[mom, item.firstName]} className="pop absolute -right-4 -top-4 [animation-delay:600ms]" />
+      {/* The friends who connect you to her kid, faces only. */}
+      {item.via.length > 0 && (
+        <Avatars people={item.via.map((v) => ({ id: v.id, name: v.name, kind: 'kid' as const }))} size={32} className="pop absolute -right-4 -top-4 [animation-delay:600ms]" />
+      )}
     </div>
   );
 }
 
-/** A frosted square that shimmers, then resolves into the next match. */
-function Mini({ item, delay, onPick }: { item: ExploreItem; delay: number; onPick: () => void }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    const t = setTimeout(() => setReady(true), delay);
-    return () => clearTimeout(t);
-  }, [delay]);
+/**
+ * A match further down the chain: enough to decide whether to open her. Her kid's face and name, the one-line
+ * why, what she shares with your mom, and the friends who connect you.
+ */
+function NextCard({ item, line, named, onOpen }: { item: ExploreItem; line: string; named: boolean; onOpen: () => void }) {
+  const cap = (t: string) => t.charAt(0).toUpperCase() + t.slice(1);
+  const shared = [item.languages[0] && `Speaks ${cap(item.languages[0])}`, ...item.sharedTags.map((t) => cap(tagLabel(t)))].filter(Boolean).slice(0, 3) as string[];
   return (
-    <button type="button" onClick={onPick} className="flex w-[42%] flex-col items-center gap-2" style={{ animation: `dd-materialize 0.9s var(--ease-out-soft) ${delay - 600}ms both` }}>
-      <span
-        className={`relative block aspect-square w-full overflow-hidden rounded-[22px] border border-white/80 shadow-[0_14px_30px_-14px_rgb(40_46_96/0.45)] ${ready ? sceneFor(item.momId) : 'shimmer'}`}
-        style={ready ? vt(`card-${item.momId}`) : undefined}
+    <div className="relative mx-auto w-[80%]" style={named ? vt(`card-${item.momId}`) : undefined}>
+      <button
+        type="button" onClick={onOpen}
+        className={`${sceneFor(item.momId)} relative flex w-full flex-col overflow-hidden rounded-[22px] border border-white/60 p-4 text-left text-white shadow-[0_20px_40px_-20px_rgb(20_30_60/0.6)]`}
       >
-        {ready && (
-          <>
-            <span className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
-            <span className="materialize absolute bottom-3 left-3 right-3 text-left text-[16px] font-semibold leading-tight text-white">{item.firstName}</span>
-          </>
+        <span className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/35 to-black/10" />
+        <span className="relative flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-white/70">
+          <VoxelAvatar id={item.kidId} kind="kid" name={item.kidName} size={24} />
+          {item.kidName.split(' ')[0]}'s mom
+        </span>
+        <span className="relative mt-2 flex items-center gap-3">
+          <VoxelAvatar id={item.momId} kind="mom" name={item.firstName} size={48} />
+          <span className="min-w-0">
+            <span className="block text-[22px] font-semibold leading-tight tracking-[-0.02em]">{item.firstName}</span>
+            <span className="block text-[12px] text-white/70">{country(item.country)}</span>
+          </span>
+        </span>
+        <span className="relative mt-2 line-clamp-2 text-[13.5px] leading-snug text-white/90">{line}</span>
+        {shared.length > 0 && (
+          <span className="relative mt-3 flex flex-wrap gap-1.5">
+            {shared.map((t) => <span key={t} className="rounded-full border border-white/20 bg-white/12 px-2.5 py-1 text-[11px] backdrop-blur-xl">{t}</span>)}
+          </span>
         )}
-      </span>
-      <span className="text-[10px] uppercase tracking-[0.16em] text-muted">{item.kidName}'s mom</span>
-    </button>
+      </button>
+      {item.via.length > 0 && (
+        <Avatars people={item.via.map((v) => ({ id: v.id, name: v.name, kind: 'kid' as const }))} size={28} className="absolute -right-3 -top-3" />
+      )}
+    </div>
   );
 }
 
@@ -540,7 +571,9 @@ function Detail({ item, line, mom, onClose }: { item: ExploreItem; line: string;
       <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/5" />
       <div className="relative flex-1 overflow-y-auto px-6 text-white">
         <div className="stagger flex min-h-full flex-col justify-end pb-4 pt-[22vh]" style={{ '--stagger-base': '250ms' } as CSSProperties}>
-          <span className="w-fit rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[11px] backdrop-blur-xl">
+          <VoxelAvatar id={item.momId} kind="mom" name={item.firstName} size={104} className="mb-4 shadow-[0_18px_40px_-16px_rgb(0_0_0/0.6)]" />
+          <span className="flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/12 py-1 pl-1 pr-3 text-[11px] backdrop-blur-xl">
+            <VoxelAvatar id={item.kidId} kind="kid" name={item.kidName} size={26} />
             {item.kidName}'s mom · {country(item.country)}
           </span>
           <h2 className="mt-3 text-[44px] font-semibold leading-none tracking-[-0.03em]">{item.firstName}</h2>

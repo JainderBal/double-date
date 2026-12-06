@@ -2,9 +2,11 @@ import { Injectable } from '@nestjs/common';
 import { SupabaseAuthClient } from '../../clients/supabase-auth.client';
 import { NotFoundError } from '../../common/domain-errors';
 
-/** The seeded test kid (Jainder, mom Kulwant), who is mutuals with the sample moms. */
-const DEMO_USER = { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'jainder@demo.test' };
+/** The seeded test kid (Harman, mom Kulwant), who is mutuals with the sample moms. */
+const DEMO_USER = { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'harman@demo.test' };
 const TTL_SECONDS = 12 * 60 * 60;
+// Seeded sample kids (prisma/seed.ts). Nobody real has these ids, so signing in as one exposes no real account.
+const SAMPLE_KID = /^00000000-0000-4000-8000-\d{12}$/;
 
 export interface DemoSession {
   accessToken: string;
@@ -24,9 +26,11 @@ export class DemoLoginService {
     return process.env.DEMO_LOGIN === 'true' && process.env.NODE_ENV !== 'production' && this.auth.canMint();
   }
 
-  async signIn(): Promise<DemoSession> {
+  async signIn(as?: string): Promise<DemoSession> {
     if (!this.enabled()) throw new NotFoundError('Demo login');
-    const accessToken = await this.auth.mint(DEMO_USER.id, DEMO_USER.email, TTL_SECONDS);
-    return { accessToken, expiresIn: TTL_SECONDS, user: DEMO_USER };
+    if (as && !SAMPLE_KID.test(as)) throw new NotFoundError('Sample kid');
+    const user = as ? { id: as, email: `sample-${as.slice(-3)}@demo.test` } : DEMO_USER;
+    const accessToken = await this.auth.mint(user.id, user.email, TTL_SECONDS);
+    return { accessToken, expiresIn: TTL_SECONDS, user };
   }
 }

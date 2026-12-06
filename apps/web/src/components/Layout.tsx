@@ -1,3 +1,4 @@
+import { VoxelAvatar } from './VoxelAvatar';
 import { WS } from '@dd/shared';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useState, type ReactNode } from 'react';
@@ -75,8 +76,8 @@ export function Layout() {
               {unread + pending > 0 && <Badge n={unread + pending} />}
             </button>
           </div>
-          <Link to="/me" aria-label="Your circle" className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#EDA5CB] to-[#AE87AA] text-[15px] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(153_119_145/0.6)]">
-            {kid.slice(0, 1).toUpperCase()}
+          <Link to="/me" aria-label="Your circle" className="flex h-12 w-12 items-center justify-center rounded-full shadow-[0_6px_16px_-6px_rgb(153_119_145/0.6)]">
+            {me.data && <VoxelAvatar id={me.data.id} kind="kid" name={kid} size={48} />}
           </Link>
         </header>
       )}
