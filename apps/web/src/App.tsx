@@ -5,6 +5,7 @@ import { Backdrop } from './components/Backdrop';
 import { Layout } from './components/Layout';
 import { PhoneFrame } from './components/PhoneFrame';
 import { Splash } from './components/Splash';
+import { api } from './lib/api';
 import { fetchMe } from './lib/hooks';
 import { Chat } from './pages/Chat';
 import { Chats } from './pages/Chats';
@@ -16,6 +17,12 @@ import { InviteAccept } from './pages/InviteAccept';
 import { Me } from './pages/Me';
 import { MomSetup } from './pages/MomSetup';
 
+// Once per page load, even though React runs effects twice in development.
+let clean: Promise<unknown> | null = null;
+const startClean = () => (clean ??= new URLSearchParams(window.location.search).has('keep')
+  ? Promise.resolve()
+  : api.demoReset().catch(() => undefined));
+
 export function App() {
   // The opening loader plays once per page load. Screens mount as it leaves, so their entrance plays.
   const [splash, setSplash] = useState<'on' | 'leaving' | 'off'>('on');
@@ -23,7 +30,12 @@ export function App() {
   const done = useCallback(() => setSplash('off'), []);
   const qc = useQueryClient();
   useEffect(() => {
-    void qc.prefetchQuery({ queryKey: ['me'], queryFn: fetchMe, staleTime: 30_000 });
+    // Each page load starts the demo clean (no leftover test chats), while the opening loader plays.
+    // Add ?keep to the address to skip it, e.g. while filming across reloads.
+    void startClean().then(() => {
+      void qc.invalidateQueries();
+      void qc.prefetchQuery({ queryKey: ['me'], queryFn: fetchMe, staleTime: 30_000 });
+    });
   }, [qc]);
 
   return (

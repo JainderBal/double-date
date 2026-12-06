@@ -1,6 +1,7 @@
 import { Injectable } from '@nestjs/common';
 import { SupabaseAuthClient } from '../../clients/supabase-auth.client';
 import { NotFoundError } from '../../common/domain-errors';
+import { DemoHomeRepository } from './demo-home.repository';
 
 /** The seeded test kid (Chris, mom Mi-ran), who is mutuals with the sample moms. */
 const DEMO_USER = { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'chris@demo.test' };
@@ -20,7 +21,7 @@ export interface DemoSession {
  */
 @Injectable()
 export class DemoLoginService {
-  constructor(private readonly auth: SupabaseAuthClient) {}
+  constructor(private readonly auth: SupabaseAuthClient, private readonly home: DemoHomeRepository) {}
 
   enabled(): boolean {
     return process.env.DEMO_LOGIN === 'true' && process.env.NODE_ENV !== 'production' && this.auth.canMint();
@@ -32,5 +33,12 @@ export class DemoLoginService {
     const user = as ? { id: as, email: `sample-${as.slice(-3)}@demo.test` } : DEMO_USER;
     const accessToken = await this.auth.mint(user.id, user.email, TTL_SECONDS);
     return { accessToken, expiresIn: TTL_SECONDS, user };
+  }
+
+  /** A clean start for the demo kid: their home goes back to the demo's starting state. Others are left alone. */
+  async reset(userId: string): Promise<{ reset: boolean }> {
+    if (!this.enabled() || userId !== DEMO_USER.id) return { reset: false };
+    await this.home.reset(userId);
+    return { reset: true };
   }
 }

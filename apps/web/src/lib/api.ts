@@ -68,6 +68,8 @@ export const api = {
   answerQuestion: (id: string, answer: Answer, detail?: string) =>
     post<{ ok: true }>(`/questions/${id}/answer`, { answer, detail: detail || undefined }),
   updates: () => get<AskUpdateView[]>('/questions/updates'),
+  /** Demo only: put the demo kid's home back to its starting state. A no-op for anyone else. */
+  demoReset: () => post<{ reset: boolean }>('/demo-login/reset'),
   markUpdatesSeen: () => post<{ ok: true }>('/questions/updates/seen'),
 
   sendRequest: (toMomId: string, note?: string) => post<RequestView>('/requests', { toMomId, note: note || undefined }),
