@@ -1,4 +1,4 @@
-# Manual test: the whole Double Date pipeline
+# Manual test: the whole Eomma pipeline
 
 On a laptop the app shows inside an iPhone frame in the middle of the page (add `?noframe` to the URL to turn it off).
 On a phone, or a window narrower than 700px, it fills the screen. Each step says what to do and what you should see.
@@ -6,7 +6,7 @@ On a phone, or a window narrower than 700px, it fills the screen. Each step says
 ## Before you start
 
 - The demo stack must be running: API on `http://localhost:3999`, web on `http://localhost:5199`.
-  There's no sign-in in the demo: the app is always the test kid **Jainder** (mom **Kulwant**).
+  There's no sign-in in the demo: the app is always the test kid **Harman** (mom **Kulwant**).
   The API needs `DEMO_LOGIN=true` and a `SUPABASE_JWT_SECRET` in `apps/api/.env` to hand out that kid's token.
 - **Real AI answers need an OpenRouter key.** Put `OPENROUTER_API_KEY=sk-or-...` in `apps/api/.env` (and optionally `OPENROUTER_MODEL`) and restart the API.
   Without one, everything still works on keyword matching, and Explore says "The AI is offline".
@@ -27,12 +27,12 @@ On a phone, or a window narrower than 700px, it fills the screen. Each step says
 
 ## 1. Opening loader
 
-1. Reload. A frosted screen: the pearl, "Double Date", a thin line filling. After about 2 seconds it blurs away.
+1. Reload. A frosted screen: the pearl, "Eomma", a thin line filling. After about 2 seconds it blurs away.
 
 ## 2. Home
 
 1. Top left: the menu button (with a badge when chats or requests need you). Top right: your avatar (your circle).
-2. The date and "Good evening, Jainder" rise in. There is no tab bar.
+2. The date and "Good evening, Harman" rise in. There is no tab bar.
 3. If kids asked about Kulwant: a card "Kids have questions about Kulwant". Tap it to go to step 4.
 4. **Heard back**: answers to your earlier asks, e.g. "Divya says Lakshmi is into knitting sweaters" with **Meet her**.
    Only yeses get a card; "3 other kids said no or weren't sure" sums up the rest. A blue dot marks new ones and fades after a moment.

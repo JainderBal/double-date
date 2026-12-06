@@ -92,6 +92,9 @@ export interface InviteView {
   expiresAt: string;
 }
 
+/** Person id (kid or mom) → where the family is from, and a kid's photo. Drives the avatars. */
+export type CultureMap = Record<string, { country: string; community: string; photo?: string | null }>;
+
 export interface MutualView {
   id: string;
   name: string;
@@ -139,6 +142,8 @@ export interface ExploreItem {
   summary: string;
   reason: string | null;
   requested: boolean;
+  /** Mutuals you share with her kid: the friends who connect you. Empty for a direct mutual with none in common. */
+  via: { id: string; name: string }[];
 }
 
 export interface AskPick {
@@ -193,6 +198,7 @@ export interface AskUpdateView {
   topic: string;
   momId: string;
   momFirstName: string;
+  kidId: string;
   kidName: string;
   answer: Answer;
   detail: string;

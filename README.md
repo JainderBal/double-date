@@ -1,4 +1,4 @@
-# Double Date
+# Eomma
 
 Second-gen kids set up their immigrant moms with new friends. Kids sign in, describe their mom in a short AI-led chat, and browse their mutuals' moms ranked by a match score that weights language and culture most. A request goes to the other kid; when they accept, a chat opens to plan a side-by-side "tag-along" (a Costco run, a mall walk) with both kids there.
 

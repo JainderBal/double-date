@@ -67,7 +67,9 @@ async function main() {
     const kid = kidId(s.n);
     const id = momId(s.n);
     const centroid = ZIPS.find(([z]) => z === s.zip);
-    await db.user.upsert({ where: { id: kid }, create: { id: kid, name: s.kid }, update: { name: s.kid } });
+    // Baby photos of the sample kids: AI-made Polaroids (no real people), served by the web app from public/kids.
+    const photoUrl = `/kids/${s.n}.jpg`;
+    await db.user.upsert({ where: { id: kid }, create: { id: kid, name: s.kid, photoUrl }, update: { name: s.kid, photoUrl } });
     const mom = {
       firstName: s.mom, firstLanguage: s.lang.toLowerCase(), otherLanguages: s.other.map((l) => l.toLowerCase()),
       englishLevel: s.english, country: s.country, community: s.community, zip: s.zip,

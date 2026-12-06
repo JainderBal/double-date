@@ -43,11 +43,11 @@ export class MatchingService {
     }
   }
 
-  /** Scores one mom against every finished mom of her kid's mutuals. */
+  /** Scores one mom against every finished mom in her kid's network: mutuals and their mutuals. */
   async rescoreMom(momId: string): Promise<number> {
     const me = await this.candidates.momWithProfile(momId);
     if (!me?.profile) return 0;
-    const kidIds = await this.mutuals.mutualIdsOf(me.kidId);
+    const kidIds = [...(await this.mutuals.networkOf(me.kidId)).keys()];
     const others = await this.candidates.completeMomsOfKids(kidIds);
     const since = new Date(Date.now() - DECLINE_COOLDOWN_DAYS * 86400_000);
     const declined = await this.candidates.momsWithRequests(me.id, ['declined'], since);
@@ -64,13 +64,13 @@ export class MatchingService {
   async feedFor(userId: string, page: number): Promise<ExploreItem[]> {
     const me = await this.candidates.momByKid(userId);
     if (!me || me.status !== 'complete') return [];
-    const mutualKids = new Set(await this.mutuals.mutualIdsOf(userId));
+    const network = await this.mutuals.connectorsOf(userId);
     const requested = await this.candidates.momsWithRequests(me.id, ['pending', 'accepted']);
     const rows = await this.scores.pageFor(me.id, PAGE, page * PAGE);
 
-    const visible = rows.filter((r) => mutualKids.has(other(r, me.id).kidId));
+    const visible = rows.filter((r) => network.has(other(r, me.id).kidId));
     if (page === 0) this.fillReasons(me.id, visible.filter((r) => !r.reason).slice(0, REASONS_FOR_TOP));
-    return visible.map((r) => toItem(r, me.id, requested));
+    return visible.map((r) => toItem(r, me.id, requested, network.get(other(r, me.id).kidId) ?? []));
   }
 
   /**
@@ -83,8 +83,8 @@ export class MatchingService {
     const prompt = criteria.join('; ');
     const me = await this.candidates.momByKid(userId);
     if (!me || me.status !== 'complete' || !me.profile) return empty;
-    const mutualKids = new Set(await this.mutuals.mutualIdsOf(userId));
-    const rows = (await this.scores.pageFor(me.id, ASK_POOL, 0)).filter((r) => mutualKids.has(other(r, me.id).kidId));
+    const network = await this.mutuals.networkOf(userId);
+    const rows = (await this.scores.pageFor(me.id, ASK_POOL, 0)).filter((r) => network.has(other(r, me.id).kidId));
     if (!rows.length) return empty;
 
     const pool = rows.map((r) => other(r, me.id));
@@ -204,7 +204,7 @@ export function questionOf(prompt: string): { topic: string; question: string } 
   return { topic: phrase.toLowerCase(), question: `Is your mom into ${phrase}?` };
 }
 
-function toItem(r: ScoreWithMoms, momId: string, requested: Set<string>): ExploreItem {
+function toItem(r: ScoreWithMoms, momId: string, requested: Set<string>, via: ExploreItem['via']): ExploreItem {
   const mine = r.momAId === momId ? r.momA : r.momB;
   const o = other(r, momId);
   return {
@@ -221,5 +221,6 @@ function toItem(r: ScoreWithMoms, momId: string, requested: Set<string>): Explor
     summary: o.profile?.summary ?? '',
     reason: r.reason,
     requested: requested.has(o.id),
+    via,
   };
 }

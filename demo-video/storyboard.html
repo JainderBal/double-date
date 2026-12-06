@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Eomma demo — storyboard</title>
+<style>
+  body { margin: 0; padding: 56px 64px 72px; background: #F7E5EF; font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif; color: #15161c; }
+  h1 { font-weight: 300; font-size: 44px; letter-spacing: -0.02em; margin: 0 0 6px; }
+  .sub { color: #6b5a66; font-size: 17px; margin-bottom: 30px; }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 26px; }
+  .shot { background: #fff; border-radius: 18px; overflow: hidden; box-shadow: 0 14px 34px -20px rgb(90 50 80 / 0.4); }
+  .shot img { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+  .meta { padding: 14px 18px 18px; font-size: 14.5px; line-height: 1.45; }
+  .top { display: flex; align-items: baseline; gap: 10px; margin-bottom: 6px; }
+  .n { font-weight: 700; color: #997791; font-size: 15px; }
+  .title { font-weight: 600; font-size: 17px; }
+  .time { margin-left: auto; color: #8b7a86; font-variant-numeric: tabular-nums; font-size: 13.5px; }
+  .cap { display: inline-block; margin: 4px 0 6px; padding: 3px 10px; border-radius: 999px; background: #F7E5EF; color: #15161c; font-size: 14px; }
+  .flow { color: #8b7a86; font-size: 13.5px; margin-top: 6px; }
+  .who { font-size: 12px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; color: #997791; }
+  .flags { margin-top: 36px; background: #fff; border-radius: 18px; padding: 22px 28px; font-size: 16px; line-height: 1.55; }
+  .flags h2 { margin: 0 0 8px; font-size: 20px; font-weight: 600; }
+  .flags li { margin: 4px 0; }
+</style>
+</head>
+<body>
+<h1>Eomma — product demo storyboard</h1>
+<div class="sub">One phone, one continuous camera · 1920×1080 base, rendered at 4K, 25 fps · 75 s · frames are the real rebuilt screens from the live app</div>
+<div class="grid" id="grid"></div>
+<div class="flags">
+  <h2>Needs your decision</h2>
+  <ol>
+    <li><b>No "pick a user" screen exists in the app.</b> Each switch grows straight out of the "Signed in as" chip into the full-frame wipe ("Now signed in as Simran · Harpreet's kid"). I didn't invent a picker screen. OK?</li>
+    <li><b>No photos.</b> The app shows initials, so the chip and wipe use initials in palette colours (Jainder mauve #997791, Simran rose #D39ABE).</li>
+    <li><b>Shot 5–6 ran on the app's keyword mode.</b> With GPT-4o-mini on, the AI judged Manjit's "dancing" tag covered salsa and never asked around, so I filmed the ask-around with the AI off. Every other AI line (the "Would she get along" answer) is the real model's.</li>
+    <li><b>Seed data says Manjit walks "Central Park"</b>, which reads oddly next to a Fremont Costco. Fix the seed and recapture, or leave it?</li>
+    <li><b>Times show "PST"</b> because I filmed from a browser on Toronto time. I can recapture with the browser on Pacific time to drop the tag.</li>
+    <li><b>Ending:</b> logo + "Find your mom a friend". You gave no call to action or disclaimer. Add one (e.g. a URL, or "Sample moms and kids shown")?</li>
+    <li><b>Captions are my wording</b> (3–6 words each, listed on every shot). Change any you like.</li>
+  </ol>
+</div>
+<script>
+const SHOTS = [
+  ['Open', '0.0–3.4', 2, 'Jainder', 'Phone rises in out of a blur; the opening loader draws the pearl, "Eomma", tagline.', 'Meet Eomma', 'Loader blurs away into home.'],
+  ['Home', '3.4–7.0', 5.2, 'Jainder', 'Greeting and cards rise in, staggered. Camera eases toward "Good evening, Jainder".', 'A friend for your mom', 'Tap on the message box.'],
+  ['Ask', '7.0–9.7', 8.6, 'Jainder', 'Types "Someone to walk with" letter by letter with a caret, taps send.', "Say who she'd click with", 'Fades to the thinking view.'],
+  ['Match', '9.7–14.0', 12.6, 'Jainder', 'Thinking view, then Manjit\'s card rises; K + M circles slide together. Chips marquee along.', 'The AI finds a match', 'Tap "+ Add".'],
+  ['Add salsa', '14.0–17.2', 15.4, 'Jainder', 'Types "loves salsa" into the ask bar; it searches again.', 'Add what matters to her', 'Thinking, then the ask-around line.'],
+  ['Asks around', '17.2–21.0', 18.8, 'Jainder', '"Nobody\'s profile says salsa yet, so I asked Gurpreet, Simran and 3 more." G·S·R slide together. Camera zooms in.', 'No one knows? It asks around', 'Wipe out of the chip.'],
+  ['Switch to Simran', '21.0–23.3', 22.2, 'Simran', 'Rose wipe grows from the chip: big "S", "Now signed in as Simran · Harpreet\'s kid". Chip swaps under the wipe, wipe slides off.', '—', 'Reveals Simran\'s home.'],
+  ['Simran\'s inbox', '23.3–24.8', 24, 'Simran', '"A kid has a question about Harpreet" card; tap.', 'Other kids get the question', 'iOS push to Get to know Harpreet.'],
+  ['Simran answers', '24.8–33.0', 30.8, 'Simran', '"Jainder is finding a friend for Kulwant · Is Harpreet into salsa?" Types "Yes! She goes to salsa class every Friday", sends; bubbles pop in, the next question arrives on its own.', 'Every answer teaches it more', 'Wipe back.'],
+  ['Switch to Jainder', '33.0–35.3', 34.2, 'Jainder', 'Mauve wipe: "Now signed in as Jainder · Kulwant\'s kid". Chip swaps back.', '—', 'Reveals Jainder\'s home.'],
+  ['Heard back', '35.3–38.6', 36.6, 'Jainder', '"Simran says Harpreet is into salsa" pops in at the top of Heard back. Tap "Meet her".', 'You hear back at home', 'Card fades up.'],
+  ['Meet Harpreet', '38.6–47.0', 45.8, 'Jainder', 'Harpreet\'s card, then it grows full screen. Taps "Would she get along with Kulwant?"; the AI\'s answer pops in.', 'Meet the mom who fits · Ask anything about her', 'Tap "Set them up".'],
+  ['Set them up', '47.0–49.6', 48.4, 'Jainder', 'Button dips, becomes "Sent to Simran". (Simran accepts off-screen.)', 'Set them up in one tap', 'Back, then the menu.'],
+  ['Chat', '49.6–55.2', 54.4, 'Jainder', 'Menu drawer slides in, tap "Kulwant + Harpreet", push to the chat; tap the icebreaker "Our moms would get along so well".', 'Chat with her kid', 'Tap Plan; sheet slides up.'],
+  ['Plan a tag-along', '55.2–61.8', 59, 'Jainder', 'Times that fit both moms; tap "Costco run", type "Costco, Fremont Blvd", Propose. The ticket rises: "Waiting for Simran to confirm."', 'Plan a tag-along together', 'Ticket flips to Confirmed.'],
+  ['Confirmed → graduated', '61.8–67.4', 65.4, 'Jainder', '"Confirmed" pops; tap "They swapped numbers"; "Graduated · They don\'t need you anymore. 🎓"', 'Confirmed for Tuesday morning · Then they don\'t need you', 'Phone eases back and blurs out.'],
+  ['End card', '67.4–75.0', 72, '—', 'Pearl slides in from the left, the letters of "Eomma" slide together, then "Find your mom a friend" and a gradient rule.', '—', 'Hold to the end.'],
+];
+const g = document.getElementById('grid');
+SHOTS.forEach(([title, time, still, who, action, cap, flow], i) => {
+  const f = `storyboard/t${still.toFixed(2).padStart(6, '0')}.jpg`;
+  g.insertAdjacentHTML('beforeend', `<div class="shot"><img src="${f}"><div class="meta">
+    <div class="top"><span class="n">${i + 1}</span><span class="title">${title}</span><span class="time">${time} s</span></div>
+    <div class="who">${who === '—' ? '' : 'Signed in as ' + who}</div>
+    <div>${action}</div>
+    ${cap === '—' ? '' : `<div class="cap">“${cap}”</div>`}
+    <div class="flow">→ ${flow}</div></div></div>`);
+});
+</script>
+</body>
+</html>

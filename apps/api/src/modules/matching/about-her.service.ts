@@ -52,12 +52,12 @@ export class AboutHerService {
     );
   }
 
-  /** Only moms of your mutuals can be asked about. */
+  /** Only moms in your network (your mutuals and theirs) can be asked about. */
   private async load(userId: string, momId: string) {
-    const [her, me, mutualIds] = await Promise.all([
-      this.candidates.momWithProfile(momId), this.candidates.momByKid(userId), this.mutuals.mutualIdsOf(userId),
+    const [her, me, network] = await Promise.all([
+      this.candidates.momWithProfile(momId), this.candidates.momByKid(userId), this.mutuals.networkOf(userId),
     ]);
-    if (!her || her.status !== 'complete' || !mutualIds.includes(her.kidId)) throw new NotFoundError('mom');
+    if (!her || her.status !== 'complete' || !network.has(her.kidId)) throw new NotFoundError('mom');
     return { me, her };
   }
 }

@@ -1,3 +1,5 @@
+import { VoxelAvatar } from './VoxelAvatar';
+import type { Kind } from '../lib/avatar/spec';
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { flushSync } from 'react-dom';
 import { cx } from './ui';
@@ -132,19 +134,14 @@ export function Drift({ items, onPick }: { items: { key: string; label: string }
   );
 }
 
-const AVATAR_TONES = ['from-[#EDA5CB] to-[#D39ABE]', 'from-[#D39ABE] to-[#AE87AA]', 'from-[#E4B2C8] to-[#AE87AA]', 'from-[#AE87AA] to-[#997791]'];
+export type Person = { id: string; name: string; kind: Kind };
 
-/** Overlapping initials in a glass bubble, like the badge cluster on the video's cards. */
-export function Avatars({ names, className }: { names: string[]; className?: string }) {
+/** Overlapping voxel heads in a glass bubble, like the badge cluster on the video's cards. */
+export function Avatars({ people, size = 28, className }: { people: Person[]; size?: number; className?: string }) {
   return (
     <div className={cx('glass flex items-center rounded-full p-1', className)}>
-      {names.slice(0, 3).map((n, i) => (
-        <span
-          key={n + i}
-          className={cx('flex h-7 w-7 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br text-[11px] font-semibold text-white', AVATAR_TONES[i % 4], i > 0 && '-ml-2')}
-        >
-          {n.slice(0, 1).toUpperCase()}
-        </span>
+      {people.slice(0, 3).map((p, i) => (
+        <VoxelAvatar key={p.id} id={p.id} kind={p.kind} name={p.name} size={size} className={cx(i > 0 && '-ml-2')} />
       ))}
     </div>
   );

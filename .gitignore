@@ -5,3 +5,7 @@ dist/
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# Rendered demo videos and audio are large: kept out of git (share the artifact link instead)
+demo-video/**/*.mp4
+demo-video/**/*.wav

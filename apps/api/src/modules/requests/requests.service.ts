@@ -35,8 +35,8 @@ export class RequestsService {
     const theirs = await this.requests.momById(toMomId);
     if (!theirs || theirs.status !== 'complete') throw new NotFoundError('mom');
     if (theirs.kidId === userId) throw new BadInputError("that's your own mom");
-    if (!(await this.mutuals.isMutual(userId, theirs.kidId))) {
-      throw new ForbiddenError('you can only send requests to mutuals');
+    if (!(await this.mutuals.inNetwork(userId, theirs.kidId))) {
+      throw new ForbiddenError('you can only send requests to your mutuals and their friends');
     }
     const open = await this.requests.findPendingBetween(mine.id, theirs.id);
     if (open && !isExpired(open.createdAt)) throw new ConflictError('a request between these moms is already open');

@@ -13,6 +13,11 @@ export class MutualsController {
     return this.mutuals.list(me.id);
   }
 
+  @Get('cultures')
+  cultures(@CurrentUser() me: AuthUser) {
+    return this.mutuals.cultures(me.id);
+  }
+
   @Post('invites')
   createInvite(@CurrentUser() me: AuthUser) {
     return this.mutuals.createInvite(me.id);

@@ -32,7 +32,7 @@ export function Splash({ onLeaving, onDone }: { onLeaving: () => void; onDone: (
 
       <span className="pearl float relative block h-14 w-14 rounded-full" style={{ animation: 'dd-materialize 1s var(--ease-out-soft) 0.15s both, dd-float 3.2s ease-in-out 1.2s infinite' }} />
       <p className="relative mt-7 font-display text-[30px] font-light tracking-[-0.03em]" style={{ animation: 'dd-rise 0.9s var(--ease-out-soft) 0.5s both' }}>
-        Double Date
+        Eomma
       </p>
       <p className="relative mt-1 text-[13px] text-muted" style={{ animation: 'dd-rise 0.9s var(--ease-out-soft) 0.7s both' }}>
         A friend who speaks her language

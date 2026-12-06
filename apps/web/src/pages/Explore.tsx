@@ -1,3 +1,4 @@
+import { VoxelAvatar } from '../components/VoxelAvatar';
 import type { AboutHerView, AskResult, AskSent, AskUpdateView, ExploreItem } from '@dd/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
@@ -237,7 +238,7 @@ export function Explore() {
         <>
           <Wire />
           <MatchCard
-            key={current.momId} item={current} line={lineFor(current)} mom={mom} named={!open}
+            key={current.momId} item={current} line={lineFor(current)} named={!open}
             guess={deck?.known[current.momId] === false} onOpen={() => transition(() => setOpen(true))}
           />
           <Wire delay={400} />
@@ -261,7 +262,7 @@ export function Explore() {
       {stage === 'branch' && current && (
         <>
           <Wire />
-          <MatchCard key={current.momId} item={current} line={lineFor(current)} mom={mom} small onOpen={() => go('card')} />
+          <MatchCard key={current.momId} item={current} line={lineFor(current)} small onOpen={() => go('card')} />
           <div className="flex justify-center"><Node className="-mt-1" /></div>
           <Branch />
           <div className="flex justify-between px-[6%]">
@@ -351,7 +352,7 @@ function AskedNote({ asked }: { asked: AskSent }) {
   const who = names.length > 2 ? `${names.slice(0, 2).join(', ')} and ${names.length - 2} more` : names.join(' and ');
   return (
     <div className="mx-auto mt-3 flex w-[88%] animate-rise items-center gap-3 rounded-[20px] border border-white/70 bg-white/45 px-3 py-2.5 backdrop-blur-xl">
-      <Avatars names={names} className="shrink-0" />
+      <Avatars people={asked.kids.map((k) => ({ id: k.id, name: k.name, kind: 'kid' as const }))} className="shrink-0" />
       <p className="text-[12.5px] leading-snug text-ink/80">
         Nobody's profile says <span className="font-medium">{asked.topic}</span> yet, so I asked {who}. Their answers show up on your home screen.
       </p>
@@ -367,8 +368,8 @@ function Update({ u, canMeet, onMeet }: { u: AskUpdateView; canMeet: boolean; on
       : `${kid} isn't sure if ${u.momFirstName} is into ${u.topic}`;
   return (
     <div className={`glass flex items-center gap-3 rounded-[22px] px-3.5 py-3 ${u.answer === 'yes' ? '' : 'opacity-75'}`}>
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#D39ABE] to-[#AE87AA] text-[13px] font-semibold text-white">
-        {kid.slice(0, 1)}
+      <span className="relative flex shrink-0">
+        <VoxelAvatar id={u.kidId} kind="kid" name={kid} size={36} />
         {!u.seen && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-iris" aria-label="New" />}
       </span>
       <p className="min-w-0 flex-1 text-[14px] leading-snug">
@@ -431,8 +432,8 @@ function Composer({ stage, mom, busy, onFocus, onSubmit }: {
 /** The result card: a photo-like scene, the copy front and centre, an Open button. */
 /** `named` gives it the morph name; off while the full-screen card holds that name, since names must be unique. */
 /** `guess` marks her as the closest so far, when nothing we know says she fits the ask yet. */
-function MatchCard({ item, line, mom, small, named = true, guess, onOpen }: {
-  item: ExploreItem; line: string; mom: string; small?: boolean; named?: boolean; guess?: boolean; onOpen: () => void;
+function MatchCard({ item, line, small, named = true, guess, onOpen }: {
+  item: ExploreItem; line: string; small?: boolean; named?: boolean; guess?: boolean; onOpen: () => void;
 }) {
   return (
     <div className="materialize relative mx-auto transition-[width] duration-700" style={{ width: small ? '54%' : '80%', ...(named ? vt(`card-${item.momId}`) : {}) }}>
@@ -442,7 +443,10 @@ function MatchCard({ item, line, mom, small, named = true, guess, onOpen }: {
       >
         <span className="absolute inset-0 bg-gradient-to-t from-black/55 via-black/10 to-transparent" />
         {guess && !small && <span className="absolute left-4 top-4 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[11px] backdrop-blur-xl">Closest so far</span>}
-        <span className="relative text-[10px] uppercase tracking-[0.16em] text-white/70">{item.kidName}'s mom</span>
+        <span className="relative flex items-center gap-2 text-[10px] uppercase tracking-[0.16em] text-white/70">
+          <VoxelAvatar id={item.kidId} kind="kid" name={item.kidName} size={small ? 22 : 28} />
+          {item.kidName}'s mom
+        </span>
         <span className={`relative mt-1 font-semibold leading-[1.02] tracking-[-0.02em] ${small ? 'text-[20px]' : 'text-[30px]'}`}>{item.firstName}</span>
         <span className={`relative mt-2 text-white/90 ${small ? 'line-clamp-3 text-[11.5px] leading-snug' : 'text-[15.5px] leading-snug'}`}>{line}</span>
         {!small && (
@@ -451,7 +455,10 @@ function MatchCard({ item, line, mom, small, named = true, guess, onOpen }: {
           </span>
         )}
       </button>
-      <Avatars names={[mom, item.firstName]} className="pop absolute -right-4 -top-4 [animation-delay:600ms]" />
+      {/* The friends who connect you to her kid, faces only. */}
+      {item.via.length > 0 && (
+        <Avatars people={item.via.map((v) => ({ id: v.id, name: v.name, kind: 'kid' as const }))} size={32} className="pop absolute -right-4 -top-4 [animation-delay:600ms]" />
+      )}
     </div>
   );
 }
@@ -540,7 +547,9 @@ function Detail({ item, line, mom, onClose }: { item: ExploreItem; line: string;
       <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/5" />
       <div className="relative flex-1 overflow-y-auto px-6 text-white">
         <div className="stagger flex min-h-full flex-col justify-end pb-4 pt-[22vh]" style={{ '--stagger-base': '250ms' } as CSSProperties}>
-          <span className="w-fit rounded-full border border-white/20 bg-white/12 px-3 py-1 text-[11px] backdrop-blur-xl">
+          <VoxelAvatar id={item.momId} kind="mom" name={item.firstName} size={104} className="mb-4 shadow-[0_18px_40px_-16px_rgb(0_0_0/0.6)]" />
+          <span className="flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/12 py-1 pl-1 pr-3 text-[11px] backdrop-blur-xl">
+            <VoxelAvatar id={item.kidId} kind="kid" name={item.kidName} size={26} />
             {item.kidName}'s mom · {country(item.country)}
           </span>
           <h2 className="mt-3 text-[44px] font-semibold leading-none tracking-[-0.03em]">{item.firstName}</h2>

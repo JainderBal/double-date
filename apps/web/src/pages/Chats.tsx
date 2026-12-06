@@ -1,3 +1,4 @@
+import { VoxelAvatar } from '../components/VoxelAvatar';
 import type { RequestView } from '@dd/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { CSSProperties, ReactNode } from 'react';
@@ -55,7 +56,7 @@ export function ChatsBody() {
         <Section title="Talking now">
           {list.data.map((c) => (
             <Link key={c.id} to={`/chats/${c.id}`} className="glass flex items-center gap-3 rounded-[24px] px-3.5 py-3 transition duration-300 hover:bg-white/75 active:scale-[0.99]">
-              <MomPair a={c.myMom.firstName} b={c.otherMom.firstName} />
+              <MomPair a={c.myMom} b={c.otherMom} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-baseline justify-between gap-2">
                   <span className="truncate font-medium">{c.myMom.firstName} + {c.otherMom.firstName}</span>
@@ -75,7 +76,7 @@ export function ChatsBody() {
         <Section title="Waiting on them">
           {sent.map((r) => (
             <div key={r.id} className="flex items-center gap-3 rounded-[24px] border border-white/70 bg-white/35 px-3.5 py-3">
-              <MomPair a={r.fromMom.firstName} b={r.toMom.firstName} faded />
+              <MomPair a={r.fromMom} b={r.toMom} faded />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px]">{r.fromMom.firstName} + {r.toMom.firstName}</p>
                 <p className="truncate text-[12px] text-muted">Sent to {r.toKid.name.split(' ')[0]}{r.note ? ` · “${r.note}”` : ''}</p>
@@ -98,19 +99,15 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const TONES = ['from-[#EDA5CB] to-[#D39ABE]', 'from-[#D39ABE] to-[#AE87AA]'];
+type MomRef = { id: string; firstName: string };
 
-/** Two moms' initials, overlapping: the pair the chat is about. */
-export function MomPair({ a, b, faded, size = 40 }: { a: string; b: string; faded?: boolean; size?: number }) {
+/** Two moms' voxel heads, overlapping: the pair the chat is about. */
+export function MomPair({ a, b, faded, size = 40 }: { a: MomRef; b: MomRef; faded?: boolean; size?: number }) {
   return (
     <span className={cx('relative flex shrink-0', faded && 'opacity-60')} style={{ width: size * 1.55, height: size }}>
-      {[a, b].map((n, i) => (
-        <span
-          key={i}
-          className={cx('absolute top-0 flex items-center justify-center rounded-full border-2 border-white bg-gradient-to-br font-semibold text-white', TONES[i])}
-          style={{ width: size, height: size, left: i * size * 0.55, fontSize: size * 0.38 }}
-        >
-          {n.slice(0, 1).toUpperCase()}
+      {[a, b].map((m, i) => (
+        <span key={m.id} className="absolute top-0" style={{ left: i * size * 0.55 }}>
+          <VoxelAvatar id={m.id} kind="mom" name={m.firstName} size={size} />
         </span>
       ))}
     </span>
@@ -136,7 +133,7 @@ function Incoming({ r }: { r: RequestView }) {
   return (
     <div className="glass glass-strong rounded-[26px] p-4">
       <div className="flex items-center gap-3">
-        <MomPair a={r.toMom.firstName} b={r.fromMom.firstName} />
+        <MomPair a={r.toMom} b={r.fromMom} />
         <p className="text-[15px] leading-snug">
           <span className="font-medium">{r.fromKid.name.split(' ')[0]}</span> wants {r.fromMom.firstName} to meet {r.toMom.firstName}
         </p>

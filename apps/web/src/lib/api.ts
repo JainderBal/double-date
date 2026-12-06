@@ -1,5 +1,5 @@
 import type {
-  AboutHerView, Answer, AskResult, AskSent, AskUpdateView, QuestionView,
+  AboutHerView, Answer, AskResult, AskSent, AskUpdateView, CultureMap, QuestionView,
   ConversationView, CreateMomInput, ExploreItem, InterviewReply, InterviewView, InviteView, MeetupView, MeView,
   MessageView, MomSummary, MutualView, OutcomeInput, ProposeMeetupInput, RequestView, Suggestion,
 } from '@dd/shared';
@@ -46,6 +46,7 @@ export const api = {
   rename: (name: string) => call<MeView>('PATCH', '/me', { name }),
 
   mutuals: () => get<MutualView[]>('/mutuals'),
+  cultures: () => get<CultureMap>('/mutuals/cultures'),
   createInvite: () => post<InviteView>('/mutuals/invites'),
   acceptInvite: (code: string) => post<MutualView>(`/mutuals/invites/${encodeURIComponent(code)}/accept`),
 

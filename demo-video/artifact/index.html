@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Eomma product demo</title>
+<link rel="artifact-thumbnail" href="poster.jpg">
+<style>
+/*
+  VOICE: tender and calm, like the app; few hues, lots of air.
+  IDEA: a screening card for one short film: the film itself is the page.
+  PICTURE: the demo video, large, on the app's blush ground.
+  COLOUR and TYPE: the Eomma palette (mauve #997791, blush tints); system sans, light weight, like the app.
+  LAYOUT: modest title, then the film at full content width, then the beats as a timeline.
+*/
+:root{color-scheme:light dark;
+  --bg:light-dark(#F7E5EF,#1d1419);--ink:light-dark(#15161c,#f6eaf1);--muted:light-dark(#6f5f69,#c9b3c1);
+  --card:light-dark(#ffffff,#2a1e25);--line:light-dark(#F1DBEB,#3a2a33);--accent:light-dark(#997791,#D39ABE)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(24px,4vw,56px) max(5vw,16px) 56px}
+.brand{display:flex;align-items:center;gap:14px;margin-bottom:6px}
+.pearl{width:34px;height:34px;border-radius:50%;flex:none;background:radial-gradient(circle at 34% 28%,#fff 0%,#f4f6fa 28%,#d9dfea 62%,#aeb8ca 100%);box-shadow:0 6px 14px -4px rgb(60 70 110/.35),inset -2px -3px 6px rgb(120 130 160/.25)}
+h1{font-weight:300;font-size:clamp(32px,4.4vw,48px);line-height:1.05;letter-spacing:-.025em;margin:0;text-wrap:balance}
+.lede{color:var(--muted);margin:10px 0 26px;max-width:62ch}
+.film{position:relative;border-radius:clamp(14px,2vw,24px);overflow:hidden;background:#F1DBEB;box-shadow:0 30px 70px -36px rgb(90 50 80/.55)}
+.film video{display:block;width:100%;height:auto;aspect-ratio:16/9}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:16px}
+button{font:inherit;font-size:15px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button:hover{border-color:var(--accent)}
+button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.time{margin-left:auto;color:var(--muted);font-variant-numeric:tabular-nums;font-size:14px}
+h2{font-weight:500;font-size:20px;margin:40px 0 12px}
+.beats{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr));gap:10px}
+.beats button{width:100%;text-align:left;display:flex;gap:12px;align-items:baseline;border-radius:16px;padding:12px 16px;min-height:0}
+.beats .t{color:var(--accent);font-variant-numeric:tabular-nums;font-size:14px;flex:none;width:3.2em}
+.beats .on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.note{color:var(--muted);font-size:13px;margin-top:28px}
+@media(prefers-reduced-motion:reduce){.film video{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="brand"><span class="pearl" aria-hidden="true"></span><h1>Eomma, in 75 seconds</h1></div>
+  <p class="lede">Adult kids find friends for their immigrant moms. The AI matches moms, asks other kids what it doesn't know, and helps plan a tag-along instead of a date.</p>
+
+  <div class="film">
+    <video id="v" src="eomma-demo.mp4" poster="poster.jpg" muted playsinline loop controls preload="metadata"></video>
+  </div>
+  <div class="bar">
+    <button id="play" type="button">Play</button>
+    <button id="restart" type="button">From the start</button>
+    <span class="time" id="time">0:00 / 1:15</span>
+  </div>
+
+  <h2>Jump to a moment</h2>
+  <ul class="beats" id="beats"></ul>
+  <p class="note">Every screen is the real Eomma app, filmed with sample families. The kids' baby photos are AI-made; no real people. Silent.</p>
+</div>
+<script>
+{
+  const BEATS = [
+    [0, 'Meet Eomma'], [3.4, 'Home'], [7, 'Ask for a friend'], [9.7, 'The AI finds a match'],
+    [14, 'Add "loves salsa"'], [17.2, 'Nobody knows, so it asks around'], [21, 'Switch to Minji'],
+    [24.8, 'Minji answers about her mom'], [33, 'Back to Daniel'], [35.3, 'Hear back at home'],
+    [38.6, 'Meet Young-hee, ask the AI'], [47, 'Set them up'], [49.6, 'Chat with her kid'],
+    [55.2, 'Plan a park-loop tag-along'], [61.8, 'Confirmed, then graduated'], [67.4, 'Find your mom a friend'],
+  ];
+  const v = document.getElementById('v');
+  const list = document.getElementById('beats');
+  const fmt = (s) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+  list.innerHTML = BEATS.map(([t, label], i) => `<li><button type="button" data-i="${i}"><span class="t">${fmt(t)}</span><span>${label}</span></button></li>`).join('');
+  const btns = [...list.querySelectorAll('button')];
+  const playBtn = document.getElementById('play');
+  const go = (t) => { v.currentTime = t; v.play().catch(() => {}); };
+  list.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) go(BEATS[+b.dataset.i][0]); });
+  playBtn.addEventListener('click', () => (v.paused ? v.play().catch(() => {}) : v.pause()));
+  document.getElementById('restart').addEventListener('click', () => go(0));
+  const sync = () => {
+    playBtn.textContent = v.paused ? 'Play' : 'Pause';
+    document.getElementById('time').textContent = `${fmt(v.currentTime)} / ${fmt(v.duration || 75)}`;
+    let cur = 0; BEATS.forEach(([t], i) => { if (v.currentTime >= t) cur = i; });
+    btns.forEach((b, i) => b.classList.toggle('on', i === cur));
+  };
+  ['timeupdate', 'play', 'pause', 'loadedmetadata'].forEach((ev) => v.addEventListener(ev, sync));
+  sync();
+}
+</script>
+</body>
+</html>
