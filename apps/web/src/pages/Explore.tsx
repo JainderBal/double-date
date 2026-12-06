@@ -118,6 +118,9 @@ export function Explore() {
   if (!ready) return <Navigate to="/" replace />;
 
   const kid = me.data!.name.split(' ')[0];
+  const confirmed = (upcoming.data ?? []).filter((m) => m.status === 'confirmed');
+  // Chats with no confirmed tag-along yet: still being planned, so they belong in the inbox.
+  const planning = (convs.data ?? []).filter((c) => !confirmed.some((m) => m.conversationId === c.id));
   const mom = me.data!.mom!.firstName;
   const items = feed.data ?? [];
   const lineFor = (i: ExploreItem) => deck?.lines[i.momId] ?? i.reason ?? i.summary;
@@ -213,6 +216,16 @@ export function Explore() {
               <span className="text-muted">›</span>
             </Link>
             {(incoming.data ?? []).filter((r) => r.status === 'pending').map((r) => <RequestRow key={r.id} r={r} />)}
+            {planning.map((c) => (
+              <Link key={c.id} to={`/chats/${c.id}`} className="glass flex items-center gap-3 rounded-[22px] px-3.5 py-3 transition active:scale-[0.99]">
+                <VoxelAvatar id={c.otherKid.id} kind="kid" name={c.otherKid.name} size={36} />
+                <span className="min-w-0 flex-1 text-[14px] leading-snug">
+                  {c.otherKid.name.split(' ')[0]} accepted: {mom} + {c.otherMom.firstName}
+                  <span className="block truncate text-[12px] text-muted">{upcoming.data?.some((m) => m.conversationId === c.id) ? 'Tag-along proposed, waiting for a yes' : 'Plan a tag-along together'}</span>
+                </span>
+                {c.unread > 0 ? <span className="min-w-5 rounded-full bg-iris px-1.5 text-center text-[11px] leading-5 text-white">{c.unread}</span> : <span className="text-muted">›</span>}
+              </Link>
+            ))}
             {updates.data?.filter((u) => u.answer === 'yes').slice(0, 3).map((u) => <Update key={u.id} u={u} canMeet={byId.has(u.momId)} onMeet={() => meet(u)} />)}
             {!!updates.data?.some((u) => u.answer !== 'yes') && (
               <p className="px-1 text-[12px] text-muted">
@@ -221,20 +234,11 @@ export function Explore() {
             )}
 
             <Eyebrow className="px-1 pt-4">Meetups</Eyebrow>
-            {upcoming.data?.map((m) => <MeetupRow key={m.id} m={m} conv={convs.data?.find((c) => c.id === m.conversationId)} />)}
-            {convs.data?.filter((c) => !upcoming.data?.some((m) => m.conversationId === c.id)).slice(0, 3).map((c) => (
-              <Link key={c.id} to={`/chats/${c.id}`} className="glass flex items-center gap-3 rounded-[22px] px-3.5 py-3 transition active:scale-[0.99]">
-                <VoxelAvatar id={c.otherKid.id} kind="kid" name={c.otherKid.name} size={36} />
-                <span className="min-w-0 flex-1 text-[14px] leading-snug">
-                  {mom} + {c.otherMom.firstName}
-                  <span className="block truncate text-[12px] text-muted">Plan a tag-along with {c.otherKid.name.split(' ')[0]}</span>
-                </span>
-                {c.unread > 0 && <span className="min-w-5 rounded-full bg-iris px-1.5 text-center text-[11px] leading-5 text-white">{c.unread}</span>}
-              </Link>
-            ))}
-            {!upcoming.data?.length && !convs.data?.length && (
+            {/* Only tag-alongs both kids have confirmed. */}
+            {confirmed.map((m) => <MeetupRow key={m.id} m={m} conv={convs.data?.find((c) => c.id === m.conversationId)} />)}
+            {!confirmed.length && (
               <p className="rounded-[22px] border border-white/70 bg-white/35 px-4 py-3 text-[13px] text-muted">
-                No meetups yet. Ask below to find {mom} a friend, then plan a tag-along together.
+                No meetups yet. Once you and another kid confirm a tag-along, it shows up here.
               </p>
             )}
           </div>
