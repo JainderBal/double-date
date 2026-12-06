@@ -79,7 +79,7 @@ export class DemoPartnerService {
     try {
       await this.meetups.confirm(partner.id, m.meetup.id);
       await wait(600);
-      await this.say(m.conversationId, partner.id, 'Confirmed! My mom is so excited, she already picked her outfit 😄');
+      await this.say(m.conversationId, partner.id, 'Confirmed! My mom is really looking forward to it.');
     } catch (err) {
       this.log.warn(`demo confirm failed: ${(err as Error).message}`);
     }
@@ -99,7 +99,7 @@ export class DemoPartnerService {
     const system = `You are ${kid}, a friendly Korean American adult texting another adult kid on Eomma, an app where
 kids set up their immigrant moms as friends. Your mom is ${mom.firstName}. She likes: ${likes || 'walks and cooking'}.
 She is usually free: ${free || 'weekend mornings'}. ${p?.summary ?? ''}
-Reply like a real text: one or two short, warm sentences, no more than 30 words. Use her real free times when
+Reply like a real text: one or two short, warm sentences, no more than 30 words, and no emoji. Use her real free times when
 asked about scheduling, and suggest tapping "Plan a tag-along" once a day comes up. Never invent private details.
 Return JSON {"reply": "..."}.`;
     const history = ctx.messages
@@ -110,7 +110,7 @@ Return JSON {"reply": "..."}.`;
     } catch {
       const last = history.at(-1)?.content.toLowerCase() ?? '';
       if (/free|when|time|day|week|schedule/.test(last)) return `${mom.firstName} is usually free ${free || 'on weekend mornings'}. Want to plan a tag-along?`;
-      if (/thank|great|awesome|perfect/.test(last)) return 'Of course! This is going to be so cute 🥹';
+      if (/thank|great|awesome|perfect/.test(last)) return 'Of course! Looking forward to it.';
       return `Love that! ${mom.firstName} has been wanting a friend nearby. Want to plan a tag-along?`;
     }
   }

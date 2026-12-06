@@ -717,9 +717,20 @@ function Detail({ item, line, mom, onClose }: { item: ExploreItem; line: string;
           {accepted ? (
             <button
               type="button" onClick={() => navigate(`/chats/${accepted.conversationId}`)}
-              className="pop flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink transition active:scale-[0.98]"
+              className="pop flex h-14 flex-1 items-center gap-3 rounded-full bg-white py-1.5 pl-1.5 pr-4 text-left text-ink transition active:scale-[0.98]"
             >
-              🎉 {kid} said yes! Open the chat
+              {/* Her kid's photo with a check: accepted. */}
+              <span className="relative shrink-0">
+                <VoxelAvatar id={item.kidId} kind="kid" name={item.kidName} size={44} spin={false} />
+                <span className="absolute -bottom-0.5 -right-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full border-2 border-white bg-iris text-white">
+                  <svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M2.5 6.5l2.5 2.5 4.5-5.5" /></svg>
+                </span>
+              </span>
+              <span className="min-w-0 flex-1">
+                <span className="block text-[15px] font-medium leading-tight">{kid} accepted</span>
+                <span className="block truncate text-[12px] text-muted">Open your chat to plan a tag-along</span>
+              </span>
+              <span className="text-[13px] font-medium text-iris">Open ›</span>
             </button>
           ) : (
           <button
