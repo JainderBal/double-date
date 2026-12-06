@@ -1,7 +1,14 @@
 import { Injectable } from '@nestjs/common';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
+import { answeredFacts } from './facts';
 
-const withProfile = { profile: true, kid: { select: { id: true, name: true } } } as const;
+// Answers other kids gave the agent about her ("salsa dancing: yes") travel with her profile.
+const withProfile = Prisma.validator<Prisma.MomInclude>()({
+  profile: true,
+  kid: { select: { id: true, name: true } },
+  questionsAbout: answeredFacts,
+});
 
 /** Read-only queries Matching needs about moms and requests. */
 @Injectable()

@@ -2,7 +2,7 @@ import { COUNTRIES, ENGLISH_LEVELS, type CreateMomInput } from '@dd/shared';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
-import { Button, ErrorNote, Field, Input, Select, Spinner } from '../components/ui';
+import { Button, ErrorNote, Eyebrow, Field, Input, Select, Spinner } from '../components/ui';
 import { api } from '../lib/api';
 import { useMe } from '../lib/hooks';
 
@@ -46,12 +46,12 @@ export function MomSetup() {
   };
 
   return (
-    <div className="mx-auto max-w-md px-5 py-8">
-      <p className="text-sm font-semibold uppercase tracking-wide text-clay">Step 1 of 2</p>
-      <h1 className="mt-1 font-display text-3xl font-semibold">Tell us about your mom</h1>
-      <p className="mt-1 text-muted">Language and culture count for most of a match, so start there.</p>
+    <div className="stagger mx-auto max-w-md px-5 pb-10 pt-10">
+      <Eyebrow>Step 1 of 2</Eyebrow>
+      <h1 className="mt-1 font-display text-[34px] font-light leading-[1.05] tracking-[-0.03em]">Tell us about your mom</h1>
+      <p className="mt-2 text-[15px] text-muted">Language and culture count for most of a match, so start there.</p>
 
-      <form onSubmit={submit} className="mt-6 space-y-4">
+      <form onSubmit={submit} className="glass mt-6 space-y-4 rounded-[28px] p-5">
         <Field label="Her first name" hint="First name only. Other kids see this.">
           <Input required maxLength={40} value={form.firstName} onChange={set('firstName')} placeholder="Harpreet" />
         </Field>
@@ -67,7 +67,7 @@ export function MomSetup() {
             {ENGLISH_LEVELS.map((lvl) => (
               <button
                 type="button" key={lvl} onClick={() => setForm((f) => ({ ...f, englishLevel: lvl }))}
-                className={`rounded-xl border px-2 py-2 text-sm ${form.englishLevel === lvl ? 'border-clay bg-clay/10 font-semibold text-clay-dark' : 'border-line bg-paper'}`}
+                className={`rounded-2xl border px-2 py-2.5 text-sm transition duration-300 active:scale-95 ${form.englishLevel === lvl ? 'border-ink bg-ink text-white' : 'border-white/80 bg-white/55 hover:bg-white'}`}
               >
                 {ENGLISH_LABEL[lvl]}
               </button>

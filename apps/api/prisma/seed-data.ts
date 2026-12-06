@@ -33,7 +33,7 @@ export interface Sample {
   tagalongs: Tagalong[];
   windows: FreeWindowT[];
   summary: string;
-  /** Optional interview, as Claude's question and the kid's answer per topic, in order. */
+  /** Optional interview, as the AI's question and the kid's answer per topic, in order. */
   interview?: { topic: Topic; q: string; a: string }[];
 }
 

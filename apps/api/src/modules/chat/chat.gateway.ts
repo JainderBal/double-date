@@ -8,6 +8,7 @@ import type { Server, Socket } from 'socket.io';
 import { SupabaseAuthClient } from '../../clients/supabase-auth.client';
 import { webOrigins } from '../../common/config';
 import { DomainError } from '../../common/domain-errors';
+import type { AskCreatedEvent, QuestionAnsweredEvent } from '../network/network.service';
 import type { RequestAcceptedEvent, RequestCreatedEvent } from '../requests/requests.service';
 import { ChatService, type ChatMessageEvent } from './chat.service';
 
@@ -61,6 +62,16 @@ export class ChatGateway implements OnGatewayConnection {
       this.server.in(`user:${userId}`).socketsJoin(`conv:${e.conversationId}`);
       this.server.to(`user:${userId}`).emit(WS.conversationNew, { conversationId: e.conversationId });
     }
+  }
+
+  @OnEvent('ask.created')
+  onAskCreated(e: AskCreatedEvent) {
+    for (const kidId of e.kidIds) this.server.to(`user:${kidId}`).emit(WS.questionNew, {});
+  }
+
+  @OnEvent('question.answered')
+  onQuestionAnswered(e: QuestionAnsweredEvent) {
+    this.server.to(`user:${e.askerId}`).emit(WS.questionAnswered, e.update);
   }
 
   @OnEvent('chat.message')

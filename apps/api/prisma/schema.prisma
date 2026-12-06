@@ -20,6 +20,8 @@ model User {
   requestsFrom MatchRequest[]       @relation("reqFromUser")
   requestsTo   MatchRequest[]       @relation("reqToUser")
   memberships  ConversationMember[]
+  asks         Ask[]                @relation("askAsker")
+  questionsFor AskQuestion[]        @relation("questionFor")
 
   @@map("users")
 }
@@ -71,6 +73,8 @@ model Mom {
   scoresB        MatchScore[]       @relation("scoreB")
   requestsFrom   MatchRequest[]     @relation("reqFromMom")
   requestsTo     MatchRequest[]     @relation("reqToMom")
+  asks           Ask[]              @relation("askForMom")
+  questionsAbout AskQuestion[]      @relation("questionAbout")
 
   @@map("moms")
 }
@@ -215,4 +219,43 @@ model ZipCentroid {
   lng Float
 
   @@map("zip_centroids")
+}
+
+// The agent asking the network: when a kid asks for something no profile covers ("someone into salsa"),
+// The AI writes one yes/no question and it goes to the kids of the most promising moms.
+model Ask {
+  id        String        @id @default(uuid())
+  askerId   String
+  asker     User          @relation("askAsker", fields: [askerId], references: [id], onDelete: Cascade)
+  momId     String // the asker's mom
+  mom       Mom           @relation("askForMom", fields: [momId], references: [id], onDelete: Cascade)
+  prompt    String
+  topic     String // 2-4 words, e.g. "salsa dancing"
+  question  String // about "your mom", e.g. "Does your mom enjoy salsa dancing?"
+  createdAt DateTime      @default(now())
+  questions AskQuestion[]
+
+  @@index([askerId, createdAt])
+  @@map("asks")
+}
+
+// One question to one kid about their mom. Answers become facts about her that every later ask can use.
+model AskQuestion {
+  id         String    @id @default(uuid())
+  askId      String
+  ask        Ask       @relation(fields: [askId], references: [id], onDelete: Cascade)
+  momId      String // the mom it's about
+  mom        Mom       @relation("questionAbout", fields: [momId], references: [id], onDelete: Cascade)
+  kidId      String // who answers
+  kid        User      @relation("questionFor", fields: [kidId], references: [id], onDelete: Cascade)
+  answer     String? // yes | no | unsure
+  detail     String    @default("")
+  answeredAt DateTime?
+  seenAt     DateTime? // when the asker saw the answer
+  createdAt  DateTime  @default(now())
+
+  @@unique([askId, momId])
+  @@index([kidId, answeredAt])
+  @@index([momId, answeredAt])
+  @@map("ask_questions")
 }

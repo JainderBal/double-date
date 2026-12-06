@@ -1,41 +1,50 @@
-import type { ReactNode } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useState } from 'react';
 import { Navigate, Route, Routes } from 'react-router';
+import { Backdrop } from './components/Backdrop';
 import { Layout } from './components/Layout';
-import { Spinner } from './components/ui';
-import { useAuth } from './lib/auth';
+import { PhoneFrame } from './components/PhoneFrame';
+import { Splash } from './components/Splash';
+import { fetchMe } from './lib/hooks';
 import { Chat } from './pages/Chat';
 import { Chats } from './pages/Chats';
 import { Explore } from './pages/Explore';
+import { GetToKnow } from './pages/GetToKnow';
 import { Home } from './pages/Home';
 import { Interview } from './pages/Interview';
 import { InviteAccept } from './pages/InviteAccept';
 import { Me } from './pages/Me';
 import { MomSetup } from './pages/MomSetup';
-import { Requests } from './pages/Requests';
-import { SignIn } from './pages/SignIn';
-
-function RequireAuth({ children }: { children: ReactNode }) {
-  const { session, loading } = useAuth();
-  if (loading) return <Spinner />;
-  return session ? children : <Navigate to="/signin" replace />;
-}
 
 export function App() {
+  // The opening loader plays once per page load. Screens mount as it leaves, so their entrance plays.
+  const [splash, setSplash] = useState<'on' | 'leaving' | 'off'>('on');
+  const leaving = useCallback(() => setSplash('leaving'), []);
+  const done = useCallback(() => setSplash('off'), []);
+  const qc = useQueryClient();
+  useEffect(() => {
+    void qc.prefetchQuery({ queryKey: ['me'], queryFn: fetchMe, staleTime: 30_000 });
+  }, [qc]);
+
   return (
-    <Routes>
-      <Route path="/signin" element={<SignIn />} />
-      <Route path="/invite/:code" element={<InviteAccept />} />
-      <Route path="/" element={<RequireAuth><Home /></RequireAuth>} />
-      <Route path="/mom/new" element={<RequireAuth><MomSetup /></RequireAuth>} />
-      <Route path="/interview" element={<RequireAuth><Interview /></RequireAuth>} />
-      <Route element={<RequireAuth><Layout /></RequireAuth>}>
-        <Route path="/explore" element={<Explore />} />
-        <Route path="/requests" element={<Requests />} />
-        <Route path="/chats" element={<Chats />} />
-        <Route path="/chats/:id" element={<Chat />} />
-        <Route path="/me" element={<Me />} />
-      </Route>
-      <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+    <PhoneFrame>
+      <Backdrop />
+      {splash !== 'off' && <Splash onLeaving={leaving} onDone={done} />}
+      {splash !== 'on' && <Routes>
+        <Route path="/invite/:code" element={<InviteAccept />} />
+        <Route path="/" element={<Home />} />
+        <Route path="/mom/new" element={<MomSetup />} />
+        <Route path="/interview" element={<Interview />} />
+        <Route element={<Layout />}>
+          <Route path="/explore" element={<Explore />} />
+          <Route path="/mom" element={<GetToKnow />} />
+          <Route path="/requests" element={<Navigate to="/chats" replace />} />
+          <Route path="/chats" element={<Chats />} />
+          <Route path="/chats/:id" element={<Chat />} />
+          <Route path="/me" element={<Me />} />
+        </Route>
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>}
+    </PhoneFrame>
   );
 }

@@ -1,6 +1,8 @@
 import { Injectable } from '@nestjs/common';
 import type { Breakdown } from '@dd/shared';
+import { Prisma } from '@prisma/client';
 import { PrismaService } from '../../common/prisma.service';
+import { answeredFacts } from './facts';
 
 export interface ScoreRow {
   momAId: string;
@@ -9,7 +11,9 @@ export interface ScoreRow {
   breakdown: Breakdown;
 }
 
-const mom = { include: { profile: true, kid: { select: { id: true, name: true } } } } as const;
+const mom = Prisma.validator<Prisma.MomDefaultArgs>()({
+  include: { profile: true, kid: { select: { id: true, name: true } }, questionsAbout: answeredFacts },
+});
 
 export const orderPair = (x: string, y: string) => (x < y ? { momAId: x, momBId: y } : { momAId: y, momBId: x });
 
@@ -17,7 +21,7 @@ export const orderPair = (x: string, y: string) => (x < y ? { momAId: x, momBId:
 export class MatchScoreRepository {
   constructor(private readonly db: PrismaService) {}
 
-  /** Writes new scores; a changed score clears the old reason so Claude rewrites it. */
+  /** Writes new scores; a changed score clears the old reason so the AI rewrites it. */
   async upsertMany(rows: ScoreRow[]) {
     await this.db.$transaction(
       rows.map((r) =>

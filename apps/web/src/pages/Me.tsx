@@ -1,12 +1,11 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router';
-import { Button, Card, Empty, ErrorNote, Field, Input, PageHeader, Spinner } from '../components/ui';
+import { Button, Card, Empty, ErrorNote, Eyebrow, Field, Input, PageHeader, Spinner } from '../components/ui';
 import { api } from '../lib/api';
 import { useMe } from '../lib/hooks';
-import { supabase } from '../lib/supabase';
 
-/** Mutuals, invites, your name, your mom, sign out. */
+/** Mutuals, invites, your name, your mom. */
 export function Me() {
   const me = useMe();
   const qc = useQueryClient();
@@ -43,10 +42,10 @@ export function Me() {
 
   return (
     <>
-      <PageHeader title="Mutuals" sub="Only your mutuals' moms show up in Explore" />
+      <PageHeader eyebrow="Mutuals" title="Your circle" sub="Only your mutuals' moms show up in Explore" />
 
       <Card>
-        <p className="font-semibold">Invite a friend</p>
+        <p className="font-display text-[22px] font-light tracking-[-0.02em]">Invite a friend</p>
         <p className="text-sm text-muted">Send them a link. Once they accept, you're mutuals and your moms can match.</p>
         {link ? (
           <div className="mt-3 flex gap-2">
@@ -60,10 +59,10 @@ export function Me() {
         <ErrorNote error={invite.error} />
       </Card>
 
-      <h2 className="mb-2 mt-6 text-sm font-semibold uppercase tracking-wide text-muted">Your mutuals</h2>
+      <Eyebrow className="mb-2 mt-8 px-1">Your mutuals</Eyebrow>
       {mutuals.isPending && <Spinner />}
       {mutuals.data?.length === 0 && <Empty title="No mutuals yet">Invite the friends whose moms you'd trust with yours.</Empty>}
-      <ul className="space-y-2">
+      <ul className="stagger space-y-2" style={{ '--stagger-base': '240ms' } as CSSProperties}>
         {mutuals.data?.map((m) => (
           <li key={m.id}>
             <Card className="flex items-center justify-between py-3">
@@ -74,7 +73,7 @@ export function Me() {
         ))}
       </ul>
 
-      <h2 className="mb-2 mt-6 text-sm font-semibold uppercase tracking-wide text-muted">You</h2>
+      <Eyebrow className="mb-2 mt-8 px-1">You</Eyebrow>
       <Card className="space-y-4">
         <Field label="Your name" hint={me.data.email ?? undefined}>
           <div className="flex gap-2">
@@ -85,7 +84,7 @@ export function Me() {
           </div>
         </Field>
         {me.data.mom && (
-          <div className="flex items-center justify-between gap-2 border-t border-line pt-4">
+          <div className="flex items-center justify-between gap-2 border-t border-white/80 pt-4">
             <div>
               <p className="font-medium">{me.data.mom.firstName}</p>
               <p className="text-xs text-muted">{me.data.mom.status === 'complete' ? 'Profile complete' : 'Interview in progress'}</p>
@@ -103,7 +102,6 @@ export function Me() {
           </div>
         )}
         <ErrorNote error={rename.error ?? removeMom.error} />
-        <Button variant="secondary" className="w-full" onClick={() => supabase.auth.signOut().then(() => qc.clear())}>Sign out</Button>
       </Card>
     </>
   );

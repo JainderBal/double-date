@@ -2,13 +2,13 @@ import { TOPICS, type InterviewView } from '@dd/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Navigate, useNavigate } from 'react-router';
-import { Button, ErrorNote, Spinner, Textarea } from '../components/ui';
+import { Button, ErrorNote, Eyebrow, Halo, SendButton, Spinner, Textarea } from '../components/ui';
 import { api } from '../lib/api';
 import { useMe } from '../lib/hooks';
 
 const TOPIC_LABEL = { personality: 'Her personality', routine: 'Her week', hobbies: 'What she loves' } as const;
 
-/** Step 2: Claude asks about personality, then routine, then hobbies. */
+/** Step 2: the AI asks about personality, then routine, then hobbies. */
 export function Interview() {
   const me = useMe();
   const momId = me.data?.mom?.id;
@@ -62,14 +62,19 @@ export function Interview() {
 
   return (
     <div className="mx-auto flex h-full max-w-md flex-col">
-      <header className="border-b border-line bg-paper px-5 pb-3 pt-6">
-        <p className="text-sm font-semibold uppercase tracking-wide text-clay">Step 2 of 2</p>
-        <h1 className="font-display text-2xl font-semibold">Tell us about {name}</h1>
-        <ol className="mt-3 grid grid-cols-3 gap-2">
+      <header className="stagger px-5 pb-3 pt-8">
+        <Eyebrow>Step 2 of 2</Eyebrow>
+        <h1 className="mt-1 font-display text-[34px] font-light leading-[1.05] tracking-[-0.03em]">Tell us about {name}</h1>
+        <ol className="mt-4 grid grid-cols-3 gap-2">
           {TOPICS.map((t, i) => (
             <li key={t} className="text-xs">
-              <span className={`mb-1 block h-1.5 rounded-full ${i < step ? 'bg-sage' : i === step ? 'bg-clay' : 'bg-line'}`} />
-              <span className={i === step ? 'font-semibold' : 'text-muted'}>{TOPIC_LABEL[t]}</span>
+              <span className="mb-1.5 block h-1 overflow-hidden rounded-full bg-ink/8">
+                <span
+                  className="block h-full rounded-full bg-gradient-to-r from-peach via-rose to-iris transition-[width] duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
+                  style={{ width: i < step ? '100%' : i === step ? '45%' : '0%' }}
+                />
+              </span>
+              <span className={`transition-colors duration-500 ${i === step ? 'text-ink' : 'text-muted'}`}>{TOPIC_LABEL[t]}</span>
             </li>
           ))}
         </ol>
@@ -79,32 +84,38 @@ export function Interview() {
         {transcript.isPending && <Spinner label="Opening the chat" />}
         {view?.messages.map((m, i) => (
           <div key={i} className={`flex ${m.role === 'user' ? 'justify-end' : 'justify-start'}`}>
-            <p className={`max-w-[85%] whitespace-pre-wrap rounded-2xl px-3.5 py-2.5 text-[15px] ${m.role === 'user' ? 'rounded-br-md bg-clay text-white' : 'rounded-bl-md border border-line bg-paper'}`}>
+            <p className={`max-w-[85%] animate-rise-sm whitespace-pre-wrap rounded-[22px] px-4 py-2.5 text-[15px] ${m.role === 'user' ? 'rounded-br-md bg-ink text-white' : 'glass rounded-bl-md'}`}>
               {m.content}
             </p>
           </div>
         ))}
-        {answer.isPending && <p className="text-sm text-muted">Thinking…</p>}
+        {answer.isPending && (
+          <div className="flex animate-rise-sm items-center gap-2 text-sm text-muted">
+            <Halo size={28}><span className="breathe block h-1.5 w-1.5 rounded-full bg-ink/60" /></Halo>
+            Thinking…
+          </div>
+        )}
         <ErrorNote error={answer.error ?? transcript.error ?? finish.error} />
         <div ref={bottom} />
       </div>
 
       {view?.done ? (
-        <div className="border-t border-line bg-paper p-4">
-          <p className="mb-3 text-sm text-muted">That's everything. Claude will turn this chat into {name}'s card and find her matches.</p>
+        <div className="glass glass-strong mx-3 mb-3 animate-rise rounded-[28px] p-4">
+          <p className="mb-3 text-sm text-muted">That's everything. The AI will turn this chat into {name}'s card and find her matches.</p>
           <Button className="w-full" onClick={() => finish.mutate()} disabled={finish.isPending}>
             {finish.isPending ? `Building ${name}'s card…` : `Finish ${name}'s profile`}
           </Button>
         </div>
       ) : (
-        <form onSubmit={submit} className="flex items-end gap-2 border-t border-line bg-paper p-3">
+        <form onSubmit={submit} className="glass glass-strong mx-3 mb-3 flex items-end gap-2 rounded-[28px] p-1.5 pl-2">
           <Textarea
+            bare
             rows={2} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type like you'd text a friend…"
             onKeyDown={(e) => {
               if (e.key === 'Enter' && !e.shiftKey) submit(e);
             }}
           />
-          <Button disabled={!text.trim() || answer.isPending || !view}>Send</Button>
+          <SendButton disabled={!text.trim() || answer.isPending || !view} />
         </form>
       )}
     </div>
