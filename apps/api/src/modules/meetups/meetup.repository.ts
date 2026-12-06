@@ -40,7 +40,7 @@ export class MeetupRepository {
   upcomingFor(userId: string, from: Date, to: Date) {
     return this.db.meetup.findMany({
       where: {
-        status: 'confirmed',
+        status: { in: ['proposed', 'confirmed'] },
         startsAt: { gte: from, lte: to },
         conversation: { members: { some: { userId } } },
       },

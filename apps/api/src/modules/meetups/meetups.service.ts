@@ -9,7 +9,7 @@ import { MeetupRepository } from './meetup.repository';
 import { overlappingSlots, slotLabel } from './slots';
 
 const FALLBACK_ACTIVITIES = ['costco', 'mall_walk', 'park_loop'];
-const REMINDER_HOURS = 36;
+const AHEAD_DAYS = 30; // how far ahead home lists planned tag-alongs
 
 @Injectable()
 export class MeetupsService {
@@ -108,7 +108,7 @@ export class MeetupsService {
 
   async upcoming(userId: string): Promise<MeetupView[]> {
     const now = new Date();
-    const until = new Date(now.getTime() + REMINDER_HOURS * 3600_000);
+    const until = new Date(now.getTime() + AHEAD_DAYS * 24 * 3600_000);
     return (await this.meetups.upcomingFor(userId, now, until)).map(toMeetupView);
   }
 
