@@ -158,7 +158,7 @@ function Agent({ children, who, typing }: { children?: ReactNode; who?: Question
 function Me({ children, pending }: { children: ReactNode; pending?: boolean }) {
   return (
     <div className="flex animate-rise-sm justify-end">
-      <div className={cx('max-w-[78%] rounded-[22px] rounded-br-md bg-gradient-to-br from-[#4d7cf5] to-[#3d6af2] px-4 py-2.5 text-[15px] leading-snug text-white', pending && 'opacity-60')}>
+      <div className={cx('max-w-[78%] rounded-[22px] rounded-br-md bg-gradient-to-br from-[#AE87AA] to-[#997791] px-4 py-2.5 text-[15px] leading-snug text-white', pending && 'opacity-60')}>
         {children}
       </div>
     </div>

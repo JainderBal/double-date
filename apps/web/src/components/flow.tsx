@@ -132,7 +132,7 @@ export function Drift({ items, onPick }: { items: { key: string; label: string }
   );
 }
 
-const AVATAR_TONES = ['from-[#f3c7a8] to-[#e39b8f]', 'from-[#a9c4f2] to-[#6d8fe0]', 'from-[#d4bcd4] to-[#a98bc0]', 'from-[#b8d8c8] to-[#6fa594]'];
+const AVATAR_TONES = ['from-[#EDA5CB] to-[#D39ABE]', 'from-[#D39ABE] to-[#AE87AA]', 'from-[#E4B2C8] to-[#AE87AA]', 'from-[#AE87AA] to-[#997791]'];
 
 /** Overlapping initials in a glass bubble, like the badge cluster on the video's cards. */
 export function Avatars({ names, className }: { names: string[]; className?: string }) {
