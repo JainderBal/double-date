@@ -171,7 +171,7 @@ function Bubble({ m, mine, first, last }: { m: Row; mine: boolean; first: boolea
       <div
         className={cx(
           'max-w-[78%] px-4 py-2.5 text-[15px] leading-snug transition-opacity duration-300',
-          mine ? 'bg-gradient-to-br from-[#4d7cf5] to-[#3d6af2] text-white shadow-[0_8px_18px_-10px_rgb(61_106_242/0.7)]' : 'glass glass-strong',
+          mine ? 'bg-gradient-to-br from-[#AE87AA] to-[#997791] text-white shadow-[0_8px_18px_-10px_rgb(153_119_145/0.7)]' : 'glass glass-strong',
           'rounded-[22px]',
           mine && !first && 'rounded-tr-[8px]', mine && !last && 'rounded-br-[8px]', mine && last && 'rounded-br-[6px]',
           !mine && !first && 'rounded-tl-[8px]', !mine && !last && 'rounded-bl-[8px]', !mine && last && 'rounded-bl-[6px]',

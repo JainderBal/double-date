@@ -21,13 +21,13 @@ export function Splash({ onLeaving, onDone }: { onLeaving: () => void; onDone: (
 
   return (
     <div
-      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#e6ecf3]"
+      className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-[#F7E5EF]"
       style={leaving ? { animation: `dd-blur-out ${LEAVE_MS}ms var(--ease-out-soft) both` } : undefined}
     >
       <div className="absolute left-1/2 top-[30%] h-[380px] w-[560px] -translate-x-1/2 -translate-y-1/2 opacity-80 blur-[50px]" aria-hidden>
-        <span className="absolute left-[42%] top-[28%] h-[30%] w-[42%] rounded-full bg-[#f3e6cf]" style={{ animation: 'dd-materialize 1.6s var(--ease-out-soft) 0.3s both' }} />
-        <span className="absolute left-[50%] top-[42%] h-[26%] w-[36%] rounded-full bg-[#f0cfc0]" style={{ animation: 'dd-materialize 1.6s var(--ease-out-soft) 0.45s both' }} />
-        <span className="absolute left-[14%] top-[52%] h-[28%] w-[52%] rounded-full bg-[#a8c3f0]" style={{ animation: 'dd-materialize 1.6s var(--ease-out-soft) 0.6s both' }} />
+        <span className="absolute left-[42%] top-[28%] h-[30%] w-[42%] rounded-full bg-[#F5D7DE]" style={{ animation: 'dd-materialize 1.6s var(--ease-out-soft) 0.3s both' }} />
+        <span className="absolute left-[50%] top-[42%] h-[26%] w-[36%] rounded-full bg-[#F1DBEB]" style={{ animation: 'dd-materialize 1.6s var(--ease-out-soft) 0.45s both' }} />
+        <span className="absolute left-[14%] top-[52%] h-[28%] w-[52%] rounded-full bg-[#D39ABE]" style={{ animation: 'dd-materialize 1.6s var(--ease-out-soft) 0.6s both' }} />
       </div>
 
       <span className="pearl float relative block h-14 w-14 rounded-full" style={{ animation: 'dd-materialize 1s var(--ease-out-soft) 0.15s both, dd-float 3.2s ease-in-out 1.2s infinite' }} />

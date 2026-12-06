@@ -98,7 +98,7 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-const TONES = ['from-[#f3c7a8] to-[#e39b8f]', 'from-[#a9c4f2] to-[#6d8fe0]'];
+const TONES = ['from-[#EDA5CB] to-[#D39ABE]', 'from-[#D39ABE] to-[#AE87AA]'];
 
 /** Two moms' initials, overlapping: the pair the chat is about. */
 export function MomPair({ a, b, faded, size = 40 }: { a: string; b: string; faded?: boolean; size?: number }) {

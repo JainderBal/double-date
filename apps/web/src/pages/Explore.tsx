@@ -367,7 +367,7 @@ function Update({ u, canMeet, onMeet }: { u: AskUpdateView; canMeet: boolean; on
       : `${kid} isn't sure if ${u.momFirstName} is into ${u.topic}`;
   return (
     <div className={`glass flex items-center gap-3 rounded-[22px] px-3.5 py-3 ${u.answer === 'yes' ? '' : 'opacity-75'}`}>
-      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#a9c4f2] to-[#6d8fe0] text-[13px] font-semibold text-white">
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#D39ABE] to-[#AE87AA] text-[13px] font-semibold text-white">
         {kid.slice(0, 1)}
         {!u.seen && <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-iris" aria-label="New" />}
       </span>

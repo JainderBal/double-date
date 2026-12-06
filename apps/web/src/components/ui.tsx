@@ -53,7 +53,7 @@ export function Field({ label, hint, children }: { label: string; hint?: string;
 
 const inputCls =
   'w-full rounded-2xl border border-white/80 bg-white/60 px-4 py-3 text-[15px] outline-none backdrop-blur-xl transition duration-300 ' +
-  'placeholder:text-muted/70 focus:bg-white/90 focus:shadow-[0_0_0_4px_rgb(79_99_245/0.14)]';
+  'placeholder:text-muted/70 focus:bg-white/90 focus:shadow-[0_0_0_4px_rgb(153_119_145/0.14)]';
 
 export const Input = (p: InputHTMLAttributes<HTMLInputElement>) => <input {...p} className={cx(inputCls, p.className)} />;
 export const Select = (p: SelectHTMLAttributes<HTMLSelectElement>) => <select {...p} className={cx(inputCls, 'appearance-none', p.className)} />;
@@ -141,10 +141,9 @@ export function ScoreRing({ score, size = 60 }: { score: number; size?: number }
       <svg width={size} height={size} className="-rotate-90">
         <defs>
           <linearGradient id={id} x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stopColor="#f2a66e" />
-            <stop offset="35%" stopColor="#f4a6c6" />
-            <stop offset="70%" stopColor="#b9a8f5" />
-            <stop offset="100%" stopColor="#6f8ff5" />
+            <stop offset="0%" stopColor="#AE87AA" />
+            <stop offset="50%" stopColor="#D39ABE" />
+            <stop offset="100%" stopColor="#EDA5CB" />
           </linearGradient>
         </defs>
         <circle cx={size / 2} cy={size / 2} r={r} fill="rgb(255 255 255 / 0.5)" stroke="rgb(21 22 28 / 0.06)" strokeWidth={4} />
@@ -164,7 +163,7 @@ export function Bar({ label, value }: { label: string; value: number }) {
       <span className="w-16 text-muted">{label}</span>
       <span className="h-1 flex-1 overflow-hidden rounded-full bg-ink/6">
         <span
-          className="grow-x block h-full rounded-full bg-gradient-to-r from-peach via-rose to-iris"
+          className="grow-x block h-full rounded-full brand-gradient"
           style={{ width: `${Math.round(value * 100)}%` }}
         />
       </span>

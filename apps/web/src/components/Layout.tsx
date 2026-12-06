@@ -75,7 +75,7 @@ export function Layout() {
               {unread + pending > 0 && <Badge n={unread + pending} />}
             </button>
           </div>
-          <Link to="/me" aria-label="Your circle" className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#f3c7a8] to-[#d9817a] text-[15px] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(180_90_80/0.6)]">
+          <Link to="/me" aria-label="Your circle" className="flex h-12 w-12 items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-[#EDA5CB] to-[#AE87AA] text-[15px] font-semibold text-white shadow-[0_6px_16px_-6px_rgb(153_119_145/0.6)]">
             {kid.slice(0, 1).toUpperCase()}
           </Link>
         </header>
@@ -113,7 +113,7 @@ function Drawer({ onClose, children }: { onClose: () => void; children: ReactNod
   return (
     <div className="fixed inset-0 z-50 mx-auto max-w-md" role="dialog" aria-modal aria-label="Chats and menu">
       <button type="button" aria-label="Close" onClick={onClose} className="absolute inset-0 bg-ink/25 backdrop-blur-[2px]" style={{ animation: 'dd-rise-sm .3s both' }} />
-      <div className="drawer absolute inset-y-0 left-0 w-[88%] overflow-y-auto rounded-r-[32px] bg-[#eef2f8]/95 px-4 pb-10 pt-[calc(var(--safe-top,0px)+1.25rem)] shadow-[20px_0_60px_-20px_rgb(40_46_96/0.4)] backdrop-blur-2xl">
+      <div className="drawer absolute inset-y-0 left-0 w-[88%] overflow-y-auto rounded-r-[32px] bg-[#F7E5EF]/95 px-4 pb-10 pt-[calc(var(--safe-top,0px)+1.25rem)] shadow-[20px_0_60px_-20px_rgb(40_46_96/0.4)] backdrop-blur-2xl">
         <div className="mb-4 flex items-center justify-between px-1">
           <p className="text-[13px] text-muted">Menu</p>
           <button type="button" onClick={onClose} aria-label="Close menu" className="glass flex h-9 w-9 items-center justify-center rounded-full text-lg text-ink/60">×</button>

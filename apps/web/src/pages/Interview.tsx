@@ -70,7 +70,7 @@ export function Interview() {
             <li key={t} className="text-xs">
               <span className="mb-1.5 block h-1 overflow-hidden rounded-full bg-ink/8">
                 <span
-                  className="block h-full rounded-full bg-gradient-to-r from-peach via-rose to-iris transition-[width] duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
+                  className="block h-full rounded-full brand-gradient transition-[width] duration-700 ease-[cubic-bezier(.22,1,.36,1)]"
                   style={{ width: i < step ? '100%' : i === step ? '45%' : '0%' }}
                 />
               </span>
