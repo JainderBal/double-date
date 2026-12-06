@@ -42,7 +42,7 @@ h2{font-weight:500;font-size:20px;margin:40px 0 12px}
 </head>
 <body>
 <div class="wrap">
-  <div class="brand"><span class="pearl" aria-hidden="true"></span><h1>Eomma, in 75 seconds</h1></div>
+  <div class="brand"><span class="pearl" aria-hidden="true"></span><h1>Eomma, in 78 seconds</h1></div>
   <p class="lede">Adult kids find friends for their immigrant moms. The AI matches moms, asks other kids what it doesn't know, and helps plan a tag-along instead of a date.</p>
 
   <div class="film">
@@ -51,7 +51,7 @@ h2{font-weight:500;font-size:20px;margin:40px 0 12px}
   <div class="bar">
     <button id="play" type="button">Play</button>
     <button id="restart" type="button">From the start</button>
-    <span class="time" id="time">0:00 / 1:15</span>
+    <span class="time" id="time">0:00 / 1:18</span>
   </div>
 
   <h2>Jump to a moment</h2>
@@ -61,11 +61,11 @@ h2{font-weight:500;font-size:20px;margin:40px 0 12px}
 <script>
 {
   const BEATS = [
-    [0, 'Meet Eomma'], [3.4, 'Home'], [7, 'Ask for a friend'], [9.7, 'The AI finds a match'],
-    [14, 'Add "loves salsa"'], [17.2, 'Nobody knows, so it asks around'], [21, 'Switch to Minji'],
-    [24.8, 'Minji answers about her mom'], [33, 'Back to Daniel'], [35.3, 'Hear back at home'],
-    [38.6, 'Meet Young-hee, ask the AI'], [47, 'Set them up'], [49.6, 'Chat with her kid'],
-    [55.2, 'Plan a park-loop tag-along'], [61.8, 'Confirmed, then graduated'], [67.4, 'Find your mom a friend'],
+    [0, 'Meet Eomma'], [3.4, 'Home'], [7, 'Ask for a friend'], [9.7, 'The AI finds a match'], [13.4, 'Next match, down the chain'],
+    [17, 'Add "loves salsa"'], [20.2, 'Nobody knows, so it asks around'], [24, 'Switch to Minji'],
+    [27.8, 'Minji answers about her mom'], [36, 'Back to Daniel'], [38.3, 'Hear back at home'],
+    [41.6, 'Meet Young-hee, ask the AI'], [50, 'Set them up'], [52.6, 'Chat with her kid'],
+    [58.2, 'Plan a park-loop tag-along'], [64.8, 'Confirmed, then graduated'], [70.4, 'Find your mom a friend'],
   ];
   const v = document.getElementById('v');
   const list = document.getElementById('beats');
@@ -79,7 +79,7 @@ h2{font-weight:500;font-size:20px;margin:40px 0 12px}
   document.getElementById('restart').addEventListener('click', () => go(0));
   const sync = () => {
     playBtn.textContent = v.paused ? 'Play' : 'Pause';
-    document.getElementById('time').textContent = `${fmt(v.currentTime)} / ${fmt(v.duration || 75)}`;
+    document.getElementById('time').textContent = `${fmt(v.currentTime)} / ${fmt(v.duration || 78)}`;
     let cur = 0; BEATS.forEach(([t], i) => { if (v.currentTime >= t) cur = i; });
     btns.forEach((b, i) => b.classList.toggle('on', i === cur));
   };

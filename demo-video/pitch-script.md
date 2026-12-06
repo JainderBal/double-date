@@ -28,13 +28,13 @@ We kids handle all the back and forth to work out whether our moms are a perfect
 
 **[Start the video]**
 
-1. **Tell it who she'd click with.** Meet Daniel. He opens Eomma and types what his mom Eun-hee would like: "someone to walk with". The AI looks through the moms in his circle and finds a match: Young-hee, who walks the park loop every morning.
+1. **Tell it who she'd click with.** Meet Daniel. He opens Eomma and types what his mom Eun-hee would like: "someone to walk with". The AI looks through the moms in his circle (his friends, and their friends) and finds a match: Young-hee, who walks the park loop every morning. The little face in the corner is Jenny, the friend Daniel and Minji share. Want more options? "Next match" adds the next mom right below, with why she fits, and he can scroll back up through all of them.
 
 2. **When nobody knows, it asks around.** Daniel adds "loves salsa". No mom's profile says salsa yet, so instead of guessing, Eomma asks the kids of the best matches: "Is your mom into salsa?"
 
 3. **The other kids answer.** Here's Minji's phone. The question lands in her inbox, and she answers in her own words: "Yes! She goes to salsa class every Friday." Every answer becomes something Eomma knows about her mom, so the next time anyone asks, it already knows. And there's always another question waiting in the inbox, so every mom keeps getting easier to find.
 
-4. **He hears back.** Back on Daniel's phone: "Minji says Young-hee is into salsa." He can ask anything about Young-hee, like "Would she get along with Eun-hee?", and the AI answers from everything it's learned: K-dramas, walking, and free time that lines up.
+4. **He hears back.** Back on Daniel's phone: "Minji says Young-hee is into salsa." He can ask anything about Young-hee, like "Would she get along with Eun-hee?", and the AI answers from everything it's learned: they both walk the park loop, shop at Asian groceries, and have Sunday afternoons free.
 
 5. **Set them up.** One tap sends the intro to Minji. When she accepts, they get a chat.
 

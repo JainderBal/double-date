@@ -15,7 +15,7 @@ const SAMPLE_PREFIX = '00000000-0000-4000-8000-';
 const sample = (n: number) => `${SAMPLE_PREFIX}${String(n).padStart(12, '0')}`;
 // Sample kids by seed number (seed-data.ts): who knows whom.
 const FRIENDS: [number, number][] = [
-  [1, 2], [1, 3], [2, 4], [2, 6], [3, 7], [3, 12], [4, 12], [5, 6], [5, 11], [6, 13], [6, 14], [7, 10], [7, 11],
+  [1, 2], [1, 3], [2, 4], [2, 6], [3, 7], [3, 12], [4, 12], [5, 6], [5, 11], [5, 13], [6, 13], [6, 14], [7, 10], [7, 11],
   [8, 9], [8, 12], [9, 10], [13, 15], [13, 16], [13, 19], [14, 17], [15, 18], [16, 19], [17, 20], [18, 20],
 ];
 // A real kid's own mutuals: Simran, Gurpreet, Daniel, Kevin, Andrea, Ethan. Everyone else is a friend of a friend, or further.
