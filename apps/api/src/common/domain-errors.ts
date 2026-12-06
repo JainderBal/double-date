@@ -24,6 +24,6 @@ export class BadInputError extends DomainError {
 
 export class AiUnavailableError extends DomainError {
   constructor(reason: string | null) {
-    super(`Claude could not answer (${reason ?? 'no output'}). Try rephrasing.`);
+    super(`The AI could not answer (${reason ?? 'no output'}). Try rephrasing.`);
   }
 }

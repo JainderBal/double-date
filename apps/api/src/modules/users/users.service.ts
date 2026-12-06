@@ -1,5 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { InterviewTopic, MeView } from '@dd/shared';
+import { TIME_ZONE } from '../../common/config';
 import type { AuthUser } from '../../common/current-user.decorator';
 import { UserRepository } from './user.repository';
 
@@ -39,6 +40,7 @@ function toView(row: UserRow, email: string | null): MeView {
     id: row.id,
     name: row.name,
     email,
+    timeZone: TIME_ZONE,
     mom: row.mom
       ? {
           id: row.mom.id,

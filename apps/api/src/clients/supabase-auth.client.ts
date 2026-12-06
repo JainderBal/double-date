@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { createRemoteJWKSet, jwtVerify } from 'jose';
+import { SignJWT, createRemoteJWKSet, jwtVerify } from 'jose';
 import { requireEnv } from '../common/config';
 import type { AuthUser } from '../common/current-user.decorator';
 
@@ -23,5 +23,23 @@ export class SupabaseAuthClient {
     } catch {
       return null;
     }
+  }
+
+  /** Whether this API can sign its own tokens (the local HS256 setup). */
+  canMint(): boolean {
+    return this.secret !== null;
+  }
+
+  /** Signs a token shaped like Supabase's, for the demo login. Only works with the local HS256 secret. */
+  async mint(sub: string, email: string, ttlSeconds: number): Promise<string> {
+    if (!this.secret) throw new Error('No SUPABASE_JWT_SECRET to sign with');
+    return new SignJWT({ email, role: 'authenticated' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject(sub)
+      .setIssuer(this.issuer)
+      .setAudience('authenticated')
+      .setIssuedAt()
+      .setExpirationTime(`${ttlSeconds}s`)
+      .sign(this.secret);
   }
 }

@@ -10,4 +10,6 @@ export const WS = {
   conversationNew: 'conversation:new',
   meetupUpdated: 'meetup:updated',
   requestNew: 'request:new',
+  questionNew: 'question:new',
+  questionAnswered: 'question:answered',
 } as const;

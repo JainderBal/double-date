@@ -1,4 +1,4 @@
-// Fixed tag lists. Claude must pick from these, so matching compares exact values.
+// Fixed tag lists. The AI must pick from these, so matching compares exact values.
 
 export const PERSONALITY = [
   'warm', 'talkative', 'quiet', 'funny', 'organized',

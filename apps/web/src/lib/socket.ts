@@ -1,7 +1,6 @@
 import { WS, type MeetupView, type MessageView } from '@dd/shared';
 import { io, type Socket } from 'socket.io-client';
-import { API_URL } from './api';
-import { accessToken } from './supabase';
+import { API_URL, accessToken } from './token';
 
 let socket: Socket | null = null;
 

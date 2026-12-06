@@ -9,7 +9,7 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
-          group: ['**/*.repository', '@prisma/client', '@anthropic-ai/sdk'],
+          group: ['**/*.repository', '@prisma/client'],
           message: 'Controllers call services only.',
         }],
       }],
@@ -22,7 +22,7 @@ export default tseslint.config(
     rules: {
       'no-restricted-imports': ['error', {
         patterns: [{
-          group: ['@prisma/client', '@anthropic-ai/sdk', 'jose'],
+          group: ['@prisma/client', 'jose'],
           message: 'Services reach the database and outside APIs through repositories and clients.',
         }],
       }],

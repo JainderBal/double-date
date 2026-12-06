@@ -7,13 +7,13 @@ export const FreeWindow = z.object({
   end: z.string(),
 });
 
-// One interview turn from Claude. The service, not Claude, decides the topic order.
+// One interview turn from the AI. The service, not the AI, decides the topic order.
 export const InterviewTurn = z.object({
   reply: z.string(), // next question or one follow-up
   topicDone: z.boolean(), // true moves personality -> routine -> hobbies
 });
 
-// What Claude hands back after the chat.
+// What the AI hands back after the chat.
 export const MomProfile = z.object({
   personality: z.array(z.enum(PERSONALITY)),
   hobbies: z.array(z.enum(HOBBIES)),
@@ -24,6 +24,22 @@ export const MomProfile = z.object({
 
 export const MatchReason = z.object({
   reason: z.string(),
+});
+
+/** The AI's plan for a free-text ask: the best picks so far, and a question for the network if it doesn't know enough. */
+export const AskPlan = z.object({
+  picks: z.array(z.object({ momId: z.string(), line: z.string(), known: z.boolean() })),
+  followUp: z
+    .object({ topic: z.string(), question: z.string(), askMomIds: z.array(z.string()) })
+    .nullable(),
+});
+
+/** The AI answering one kid's question about another kid's mom, from what's known about her. */
+export const AboutHerAnswer = z.object({
+  answer: z.string(),
+  known: z.boolean(),
+  /** When the facts don't say: a yes/no question about "your mom" for her kid. */
+  followUp: z.object({ topic: z.string(), question: z.string() }).nullable(),
 });
 
 export type FreeWindowT = z.infer<typeof FreeWindow>;

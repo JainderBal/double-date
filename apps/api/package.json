@@ -15,10 +15,11 @@
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "db:link-demo": "tsx prisma/link-demo.ts",
-    "db:score-matrix": "tsx prisma/score-matrix.ts"
+    "db:score-matrix": "tsx prisma/score-matrix.ts",
+    "db:demo-reply": "tsx prisma/demo-reply.ts",
+    "db:demo-ask": "tsx prisma/demo-ask.ts"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0",
     "@dd/shared": "*",
     "@nestjs/common": "^11.1.0",
     "@nestjs/core": "^11.1.0",

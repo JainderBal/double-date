@@ -21,6 +21,31 @@ export const SendRequestBody = z.object({
   toMomId: z.uuid(),
   note: z.string().trim().max(280).optional(),
 });
+const Criterion = z.string().trim().min(2).max(120);
+/**
+ * An ask to the matchmaker. Either one free-text prompt ("someone who loves Costco runs near Fremont") or a stack
+ * of criteria the kid builds up and trims ("someone to walk with", "speaks Punjabi"), newest last.
+ */
+export const AskBody = z
+  .object({ prompt: Criterion.optional(), criteria: z.array(Criterion).min(1).max(6).optional() })
+  .refine((b) => b.prompt || b.criteria, { message: 'Say what she is looking for' })
+  .transform((b) => ({ criteria: b.criteria ?? [b.prompt!] }));
+
+/** A question about one mom, with the chat so far. */
+export const AboutHerBody = z.object({
+  question: z.string().trim().min(2).max(300),
+  history: z.array(z.object({ role: z.enum(['user', 'assistant']), content: z.string().max(1200) })).max(20).default([]),
+});
+/** Ask her kid the question the agent couldn't answer. */
+export const AskKidBody = z.object({
+  topic: z.string().trim().min(2).max(60),
+  question: z.string().trim().min(5).max(200),
+});
+export const ANSWERS = ['yes', 'no', 'unsure'] as const;
+export const QuestionAnswerBody = z.object({
+  answer: z.enum(ANSWERS),
+  detail: z.string().trim().max(140).optional(),
+});
 export const SendMessageBody = z.object({
   conversationId: z.uuid(),
   body: z.string().trim().min(1).max(2000),
@@ -58,6 +83,8 @@ export interface MeView {
   name: string;
   email: string | null;
   mom: MomSummary | null;
+  /** The moms' area time zone (IANA). Free times and tag-alongs are wall-clock times there. */
+  timeZone: string;
 }
 
 export interface InviteView {
@@ -112,6 +139,65 @@ export interface ExploreItem {
   summary: string;
   reason: string | null;
   requested: boolean;
+}
+
+export interface AskPick {
+  momId: string;
+  /** One line, in the AI's words, on why she fits what was asked. */
+  line: string;
+  /** True when what we know about her shows she fits; false when she's just the closest so far. */
+  known: boolean;
+}
+
+/** Sent when the agent didn't know enough and asked other kids about their moms. */
+export interface AskSent {
+  topic: string;
+  question: string;
+  kids: { id: string; name: string }[];
+}
+
+export interface AskResult {
+  picks: AskPick[];
+  asked: AskSent | null;
+  /** More things to add to the ask, drawn from what the moms in your network are like, e.g. "Speaks Punjabi". */
+  refine: string[];
+  /** 'ai' normally; 'keywords' when the AI was unreachable and a simple word match stood in. */
+  source: 'ai' | 'keywords';
+}
+
+export type Answer = (typeof ANSWERS)[number];
+
+/** The agent's answer about one mom. `askKid` is set when it doesn't know and can ask her kid. */
+export interface AboutHerView {
+  answer: string;
+  known: boolean;
+  askKid: { topic: string; question: string; kidName: string } | null;
+  source: 'ai' | 'keywords';
+}
+
+/** A question the agent is asking you about your mom, on another kid's behalf. */
+export interface QuestionView {
+  id: string;
+  /** Already about her by name, e.g. "Does Harpreet enjoy salsa dancing?" */
+  question: string;
+  topic: string;
+  momFirstName: string;
+  askerName: string;
+  askerMomFirstName: string;
+  createdAt: string;
+}
+
+/** An answer to one of your asks. */
+export interface AskUpdateView {
+  id: string;
+  topic: string;
+  momId: string;
+  momFirstName: string;
+  kidName: string;
+  answer: Answer;
+  detail: string;
+  answeredAt: string;
+  seen: boolean;
 }
 
 export type RequestStatus = 'pending' | 'accepted' | 'declined' | 'expired';

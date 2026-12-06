@@ -1,19 +1,266 @@
 @import 'tailwindcss';
 
+/*
+  Design language, matched to the reference video: an icy blue-white canvas, one soft holographic band
+  (champagne, peach, blush, mauve, periwinkle) behind the greeting, frosted-glass surfaces on top,
+  light airy type, and one motion: things arrive by rising out of a blur.
+*/
 @theme {
-  --color-cream: #fbf6ef;
+  --color-mist: #e3e9f1;
   --color-paper: #ffffff;
-  --color-ink: #2b2420;
-  --color-muted: #7a6d64;
-  --color-line: #eadfd3;
-  --color-clay: #c4603a;
-  --color-clay-dark: #a14b2a;
-  --color-sage: #5f7f63;
-  --color-sage-soft: #e6eee4;
-  --color-saffron: #e3a43b;
-  --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-display: 'Fraunces', ui-serif, Georgia, serif;
+  --color-ink: #15161c;
+  --color-muted: #727a8c;
+  --color-line: #d9e0ea;
+  --color-iris: #3d6af2;
+  --color-iris-deep: #2c55d6;
+  --color-mint: #2c8c7c;
+  --color-mint-soft: #e1f2ee;
+  --color-champagne: #f0e6d2;
+  --color-peach: #f1d1bd;
+  --color-rose: #e6c3c6;
+  --color-lilac: #cbb4cd;
+  --color-periwinkle: #a7c2ee;
+
+  --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', ui-sans-serif, system-ui, 'Segoe UI', sans-serif;
+  --font-display: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-rise: dd-rise 0.8s var(--ease-out-soft) both;
+  --animate-rise-sm: dd-rise-sm 0.45s var(--ease-out-soft) both;
+  --animate-halo: dd-spin 18s linear infinite;
+  --animate-marquee: dd-marquee 38s linear infinite;
 }
 
 html, body, #root { height: 100%; }
-body { @apply bg-cream text-ink antialiased; }
+body {
+  @apply bg-mist text-ink antialiased;
+  font-feature-settings: 'ss01', 'cv11';
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes dd-rise {
+  from { opacity: 0; filter: blur(12px); transform: translateY(18px) scale(0.985); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+@keyframes dd-rise-sm {
+  from { opacity: 0; filter: blur(6px); transform: translateY(8px); }
+  to { opacity: 1; filter: none; transform: none; }
+}
+@keyframes dd-spin { to { transform: rotate(360deg); } }
+@keyframes dd-marquee { to { transform: translateX(-50%); } }
+@keyframes dd-grow { from { transform: scaleX(0); } }
+@keyframes dd-breathe {
+  0%, 100% { opacity: 0.55; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.06); }
+}
+
+/* Children of .stagger rise one after another. A nested .stagger waits for --stagger-base. */
+.stagger > * {
+  animation: var(--animate-rise);
+  animation-delay: calc(var(--stagger-base, 0ms) + var(--n, 0) * 70ms);
+}
+.stagger > .stagger { animation: none; }
+.stagger > :nth-child(2) { --n: 1; }
+.stagger > :nth-child(3) { --n: 2; }
+.stagger > :nth-child(4) { --n: 3; }
+.stagger > :nth-child(5) { --n: 4; }
+.stagger > :nth-child(6) { --n: 5; }
+.stagger > :nth-child(7) { --n: 6; }
+.stagger > :nth-child(8) { --n: 7; }
+.stagger > :nth-child(9) { --n: 8; }
+.stagger > :nth-child(10) { --n: 9; }
+.stagger > :nth-child(n + 11) { --n: 10; }
+
+.grow-x { transform-origin: left; animation: dd-grow 1.1s var(--ease-out-soft) both; animation-delay: 0.3s; }
+.breathe { animation: dd-breathe 2.4s ease-in-out infinite; }
+
+/* ---------- Surfaces ---------- */
+
+.glass {
+  background: rgb(255 255 255 / 0.55);
+  -webkit-backdrop-filter: blur(24px) saturate(1.6);
+  backdrop-filter: blur(24px) saturate(1.6);
+  border: 1px solid rgb(255 255 255 / 0.75);
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.9),
+    0 1px 2px rgb(30 34 70 / 0.04),
+    0 18px 40px -18px rgb(40 46 96 / 0.22);
+}
+.glass.glass-strong { background: rgb(255 255 255 / 0.78); }
+
+/* The iridescent text used for the brand and big numbers. */
+.text-iridescent {
+  background: linear-gradient(100deg, #e9b48f 0%, #df9fb0 32%, #b39ac4 62%, #7fa2ea 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Dotted halo, like a soft field of particles around an action. */
+.halo {
+  background-image: radial-gradient(circle, rgb(70 78 130 / 0.45) 1px, transparent 1.6px);
+  background-size: 7px 7px;
+  -webkit-mask-image: radial-gradient(closest-side, transparent 42%, #000 62%, transparent 100%);
+  mask-image: radial-gradient(closest-side, transparent 42%, #000 62%, transparent 100%);
+}
+
+/* ---------- Backdrop: one holographic band that glides between screens ---------- */
+
+.aurora {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  background: linear-gradient(180deg, #e9eef5 0%, #e1e8f1 50%, #dde4ee 100%);
+}
+.aurora-cloud {
+  position: absolute;
+  width: 760px;
+  height: 520px;
+  left: 50%;
+  top: 0;
+  translate: calc(-50% + var(--cx, 0px)) calc(var(--cy, 0px));
+  scale: var(--cs, 1);
+  filter: blur(46px);
+  transition: translate 1.8s var(--ease-out-soft), scale 1.8s var(--ease-out-soft), opacity 1.2s ease;
+}
+.aurora-cloud > span { position: absolute; border-radius: 9999px; }
+/* Warm on the upper right, blue on the lower left: the band in the video. */
+.aurora-cloud > span:nth-child(1) { left: 44%; top: 30%; width: 40%; height: 22%; background: #f3e6cf; animation: dd-drift-a 19s ease-in-out infinite; }
+.aurora-cloud > span:nth-child(2) { left: 52%; top: 40%; width: 36%; height: 20%; background: #f0cfc0; animation: dd-drift-b 23s ease-in-out infinite; }
+.aurora-cloud > span:nth-child(3) { left: 56%; top: 50%; width: 32%; height: 18%; background: #d4bcd4; animation: dd-drift-c 27s ease-in-out infinite; }
+.aurora-cloud > span:nth-child(4) { left: 16%; top: 50%; width: 52%; height: 22%; background: #a8c3f0; animation: dd-drift-a 31s ease-in-out infinite reverse; }
+.aurora-cloud > span:nth-child(5) { left: 30%; top: 60%; width: 50%; height: 16%; background: #b4cbf2; animation: dd-drift-b 17s ease-in-out infinite reverse; }
+
+@keyframes dd-drift-a {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(7%, -8%) scale(1.1); }
+  66% { transform: translate(-6%, 6%) scale(0.94); }
+}
+@keyframes dd-drift-b {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  50% { transform: translate(-8%, -10%) scale(1.14); }
+}
+@keyframes dd-drift-c {
+  0%, 100% { transform: translate(0, 0) rotate(0deg) scale(1); }
+  50% { transform: translate(6%, 12%) rotate(12deg) scale(1.08); }
+}
+
+/* ---------- Agent flow ---------- */
+
+@keyframes dd-materialize {
+  0% { opacity: 0; filter: blur(22px); transform: scale(0.92); }
+  60% { opacity: 1; }
+  100% { opacity: 1; filter: none; transform: none; }
+}
+@keyframes dd-blur-out { to { opacity: 0; filter: blur(16px); transform: translateY(-8px) scale(0.98); } }
+@keyframes dd-draw { from { stroke-dashoffset: var(--len, 100); } to { stroke-dashoffset: 0; } }
+@keyframes dd-shimmer { from { background-position: 180% 0; } to { background-position: -80% 0; } }
+@keyframes dd-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes dd-pop { from { transform: scale(0); } to { transform: scale(1); } }
+@keyframes dd-slide-up { from { opacity: 0; filter: blur(14px); transform: translateY(60px); } to { opacity: 1; filter: none; transform: none; } }
+
+.materialize { animation: dd-materialize 1.1s var(--ease-out-soft) both; }
+.slide-up { animation: dd-slide-up 1s var(--ease-out-soft) both; }
+.float { animation: dd-float 3.2s ease-in-out infinite; }
+.pop { animation: dd-pop 0.5s var(--ease-out-soft) both; }
+.draw { stroke-dasharray: var(--len, 100); animation: dd-draw 0.9s var(--ease-out-soft) both; }
+
+/* A frosted placeholder with light sweeping across it, before a card resolves. */
+.shimmer {
+  background:
+    linear-gradient(105deg, transparent 30%, rgb(255 255 255 / 0.95) 50%, transparent 70%) 0 0 / 250% 100%,
+    linear-gradient(160deg, #fbf8f3, #f1eef0 60%, #ebe9f2);
+  animation: dd-shimmer 1.4s ease-in-out infinite;
+}
+
+/* The pearl the agent "thinks" with. */
+.pearl {
+  background: radial-gradient(circle at 34% 28%, #ffffff 0%, #f4f6fa 28%, #d9dfea 62%, #aeb8ca 100%);
+  box-shadow: 0 10px 24px -6px rgb(60 70 110 / 0.35), inset -3px -4px 8px rgb(120 130 160 / 0.25), 0 0 40px 8px rgb(255 255 255 / 0.7);
+}
+
+/* Photo-like scenes for match cards, in the colors of the video's cards. */
+.scene-sky {
+  background:
+    radial-gradient(55% 30% at 92% 6%, rgb(247 197 218 / 0.95), transparent 70%),
+    radial-gradient(40% 28% at 4% 14%, rgb(245 205 222 / 0.85), transparent 70%),
+    radial-gradient(60% 18% at 52% 30%, rgb(255 255 255 / 0.85), transparent 70%),
+    linear-gradient(180deg, #c6daf1 0%, #93b3d8 28%, #4a6a92 55%, #22395a 78%, #172a43 100%);
+}
+.scene-night {
+  background:
+    radial-gradient(40% 26% at 78% 22%, rgb(226 84 84 / 0.6), transparent 70%),
+    radial-gradient(36% 24% at 18% 30%, rgb(86 196 186 / 0.35), transparent 70%),
+    radial-gradient(30% 20% at 60% 48%, rgb(240 170 120 / 0.35), transparent 70%),
+    linear-gradient(180deg, #24433f 0%, #16292b 45%, #0d1719 100%);
+}
+.scene-mist {
+  background:
+    radial-gradient(60% 24% at 30% 22%, rgb(255 255 255 / 0.8), transparent 70%),
+    radial-gradient(40% 24% at 85% 14%, rgb(232 214 230 / 0.7), transparent 70%),
+    linear-gradient(180deg, #cfdfd9 0%, #94b5aa 32%, #4f7a70 60%, #24403b 100%);
+}
+.scene-sunset {
+  background:
+    radial-gradient(55% 30% at 80% 10%, rgb(246 214 190 / 0.95), transparent 70%),
+    radial-gradient(40% 26% at 10% 24%, rgb(226 188 214 / 0.8), transparent 70%),
+    linear-gradient(180deg, #f0d9c8 0%, #cda4bb 30%, #6e6a93 58%, #2e3359 82%, #1d2140 100%);
+}
+
+/* ---------- View transitions: shared elements morph, the rest blurs away ---------- */
+
+::view-transition-group(*) { animation-duration: 0.8s; animation-timing-function: var(--ease-out-soft); }
+::view-transition-old(root) { animation: dd-blur-out 0.45s var(--ease-out-soft) both; }
+::view-transition-new(root) { animation: none; }
+
+/* Hide the native disclosure triangle; we draw our own. */
+summary::-webkit-details-marker { display: none; }
+summary { list-style: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+  }
+}
+
+/* The menu drawer slides in from the left. */
+@keyframes dd-drawer { from { transform: translateX(-104%); } to { transform: none; } }
+.drawer { animation: dd-drawer 0.55s var(--ease-out-soft) both; }
+
+/* ---------- Phone frame: on a wide screen the app sits in an iPhone in the middle of the page ---------- */
+
+.phone-stage {
+  position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  background:
+    radial-gradient(40% 50% at 78% 22%, rgb(243 230 207 / 0.9), transparent 70%),
+    radial-gradient(40% 50% at 18% 80%, rgb(168 195 240 / 0.8), transparent 70%),
+    linear-gradient(160deg, #e9eef5, #dde4ee);
+}
+.phone {
+  padding: 12px; border-radius: 66px; background: #0f1014;
+  box-shadow: 0 0 0 2px #2b2d33, 0 0 0 4px #9a9ca3, 0 50px 100px -30px rgb(20 26 60 / 0.55), 0 30px 60px -40px rgb(20 26 60 / 0.6);
+  transform-origin: center;
+}
+.phone-screen {
+  --safe-top: 50px;
+  --app-h: 852px;
+  position: relative; width: 393px; height: 852px; border-radius: 54px; overflow: hidden;
+  /* A transform makes this the box that position: fixed children are placed in, so nothing leaves the phone. */
+  transform: translateZ(0);
+  background: var(--color-mist);
+}
+.phone-scroll { position: absolute; inset: 0; overflow-y: auto; overscroll-behavior: contain; padding-top: var(--safe-top); scrollbar-width: none; }
+.phone-scroll::-webkit-scrollbar { display: none; }
+.phone-status {
+  position: absolute; z-index: 60; inset: 0 0 auto 0; height: 50px; padding: 18px 30px 0 44px;
+  display: flex; justify-content: space-between; font-size: 16px; font-weight: 600; color: var(--color-ink); pointer-events: none;
+}
+.phone-island { position: absolute; z-index: 61; top: 11px; left: 50%; width: 124px; height: 36px; translate: -50% 0; border-radius: 999px; background: #000; }
+.phone-home { position: absolute; z-index: 61; bottom: 8px; left: 50%; width: 136px; height: 5px; translate: -50% 0; border-radius: 999px; background: rgb(21 22 28 / 0.85); pointer-events: none; }

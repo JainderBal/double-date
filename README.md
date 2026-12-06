@@ -1,6 +1,6 @@
 # Double Date
 
-Second-gen kids set up their immigrant moms with new friends. Kids sign in, describe their mom in a short Claude-led chat, and browse their mutuals' moms ranked by a match score that weights language and culture most. A request goes to the other kid; when they accept, a chat opens to plan a side-by-side "tag-along" (a Costco run, a mall walk) with both kids there.
+Second-gen kids set up their immigrant moms with new friends. Kids sign in, describe their mom in a short AI-led chat, and browse their mutuals' moms ranked by a match score that weights language and culture most. A request goes to the other kid; when they accept, a chat opens to plan a side-by-side "tag-along" (a Costco run, a mall walk) with both kids there.
 
 ```
 apps/web        React 19 + Vite + Tailwind 4 (phone-width web app)
@@ -15,9 +15,9 @@ packages/shared Zod schemas, tag lists, DTOs and socket event names used by both
 | Controller | `*.controller.ts`, `*.gateway.ts` | services only |
 | Service | `*.service.ts` | repositories, clients, other modules' exported services |
 | Repository | `*.repository.ts` | Prisma (the only place) |
-| Client | `src/clients/*.client.ts` | outside SDKs: Anthropic, Supabase Auth (the only place) |
+| Client | `src/clients/*.client.ts` | outside services: OpenRouter (the AI), Supabase Auth (the only place) |
 
-`npm run lint` fails if a controller imports a repository, or a service imports `@prisma/client`, `@anthropic-ai/sdk` or `jose`. Services throw domain errors (`NotFoundError`, `ConflictError`…) and `DomainErrorFilter` maps them to HTTP codes. Multi-step writes run in `TxRunner`; repositories take an optional `tx`. Modules talk through exported services or events (`profile.completed`, `mutual.created`, `request.accepted`, `chat.message`, `meetup.updated`).
+`npm run lint` fails if a controller imports a repository, or a service imports `@prisma/client` or `jose`. Services throw domain errors (`NotFoundError`, `ConflictError`…) and `DomainErrorFilter` maps them to HTTP codes. Multi-step writes run in `TxRunner`; repositories take an optional `tx`. Modules talk through exported services or events (`profile.completed`, `mutual.created`, `request.accepted`, `chat.message`, `meetup.updated`).
 
 ## Setup
 
@@ -34,7 +34,7 @@ Needs Node 22.12+ (Node 24 recommended) and a free Supabase project.
    ```bash
    cp apps/web/.env.example apps/web/.env.local
    ```
-   Fill in the database URLs, `SUPABASE_URL`, `ANTHROPIC_API_KEY`, and the web app's Supabase URL and anon key. Leave `SUPABASE_JWT_SECRET` empty unless your project still uses the legacy HS256 secret.
+   Fill in the database URLs, `SUPABASE_URL`, `OPENROUTER_API_KEY` (and optionally `OPENROUTER_MODEL`), and the web app's Supabase URL and anon key. Leave `SUPABASE_JWT_SECRET` empty unless your project still uses the legacy HS256 secret.
 3. **Install, migrate, seed.**
    ```bash
    npm install
@@ -76,8 +76,8 @@ Tests cover the scoring weights (the Harpreet/Manjit example scores 86) and the 
 ## Things to know
 
 - **npm workspaces, not pnpm.** pnpm wasn't installed; switching is just a `pnpm-workspace.yaml`.
-- **Time zones.** Moms' free windows are wall-clock times. The API reads them in its own `TZ` (default `America/Los_Angeles`), so set `TZ` to where the moms live. The web app shows times in the viewer's zone, so a kid in another zone sees shifted times.
+- **Time zones.** Moms' free windows are wall-clock times. The API reads them in its own `TZ` (default `America/Los_Angeles`), so set `TZ` to where the moms live. The web app shows tag-along times in that same zone (sent as `timeZone` on `/me`), naming it when the viewer is elsewhere.
 - **One pending request per pair** is enforced in `RequestsService`, not by a partial unique index (Prisma would drop a hand-written one on the next migrate).
-- **Explore "why they'd click" lines** are written by Claude in the background for the top 10 and appear within a few seconds. If Claude is unavailable the cards still work without them.
-- **Claude calls** go through `ClaudeClient` (`claude-opus-5-5`, structured output via Zod). If you move to `client.beta.messages`, consider `fallbacks: "default"` with the `server-side-fallback-2026-07-01` beta so a busy model falls back instead of failing the interview.
+- **Explore "why they'd click" lines** are written by the AI in the background for the top 10 and appear within a few seconds. If the AI is unavailable the cards still work without them.
+- **AI calls** go through `LlmClient`, which calls OpenRouter's chat completions with a strict JSON schema built from the Zod schema, then validates the reply. Pick the model with `OPENROUTER_MODEL` (default `openai/gpt-4o-mini`; it must support structured outputs). With no key, or on any failure, the interview, asks, answers about a mom and the questions to other kids run on keyword fallbacks.
 - **Moms never get accounts.** Only first names are shown; deleting a mom from the Mutuals tab removes her profile, scores, requests and chats.
