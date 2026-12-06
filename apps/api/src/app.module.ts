@@ -3,6 +3,7 @@ import { EventEmitterModule } from '@nestjs/event-emitter';
 import { CommonModule } from './common/common.module';
 import { ChatModule } from './modules/chat/chat.module';
 import { DemoLoginModule } from './modules/demo-login/demo-login.module';
+import { DemoPartnerModule } from './modules/demo-partner/demo-partner.module';
 import { MatchingModule } from './modules/matching/matching.module';
 import { MeetupsModule } from './modules/meetups/meetups.module';
 import { MutualsModule } from './modules/mutuals/mutuals.module';
@@ -32,6 +33,7 @@ class HealthController {
     ChatModule,
     MeetupsModule,
     DemoLoginModule,
+    DemoPartnerModule,
   ],
   controllers: [HealthController],
 })

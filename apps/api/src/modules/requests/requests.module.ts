@@ -9,5 +9,6 @@ import { RequestsService } from './requests.service';
   imports: [MutualsModule, ChatModule],
   controllers: [RequestsController],
   providers: [RequestsService, RequestRepository],
+  exports: [RequestsService],
 })
 export class RequestsModule {}

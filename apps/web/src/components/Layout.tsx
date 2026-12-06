@@ -96,8 +96,15 @@ export function Layout() {
             <DrawerLink to="/mom" label={`Get to know ${mom}`} sub="Questions from other kids" badge={asked} />
             <DrawerLink to="/me" label="Your circle" sub="Mutuals and invites" />
           </nav>
-          <p className="mb-3 px-1 font-display text-[26px] font-light tracking-[-0.02em]">Chats</p>
-          <ChatsBody />
+          <div className="mb-3 flex items-baseline justify-between px-1">
+            <p className="font-display text-[26px] font-light tracking-[-0.02em]">Recent chats</p>
+            <Link to="/chats" className="text-[13px] font-medium text-iris">All messages ›</Link>
+          </div>
+          <ChatsBody recent={3} />
+          <Link to="/chats" className="glass mt-2 flex items-center justify-between rounded-[22px] px-4 py-3 text-[14px] font-medium transition active:scale-[0.99]">
+            See every conversation
+            <span className="text-muted">›</span>
+          </Link>
         </Drawer>
       )}
     </div>

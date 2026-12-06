@@ -11,14 +11,15 @@ import { clock, timeRange } from '../lib/format';
 export function Chats() {
   return (
     <>
-      <PageHeader eyebrow="Chats" title="Plan the tag-along" sub="Say yes to a request and a chat opens with the other kid" />
+      <PageHeader eyebrow="Messages" title="Every conversation" sub="Requests, chats and the tag-alongs you've planned" />
       <ChatsBody />
     </>
   );
 }
 
 /** Requests and chats in one place: who wants to meet, then the chats where the kids plan tag-alongs. */
-export function ChatsBody() {
+/** `recent` keeps only the newest few chats (the drawer); without it, every conversation (the Messages page). */
+export function ChatsBody({ recent }: { recent?: number } = {}) {
   const list = useQuery({ queryKey: ['conversations'], queryFn: api.conversations });
   const upcoming = useQuery({ queryKey: ['upcoming'], queryFn: api.upcoming });
   const incoming = useQuery({ queryKey: ['requests', 'in'], queryFn: () => api.requests('in') });
@@ -55,7 +56,7 @@ export function ChatsBody() {
 
       {!!list.data?.length && (
         <Section title="Talking now">
-          {list.data.map((c) => (
+          {(recent ? list.data.slice(0, recent) : list.data).map((c) => (
             <Link key={c.id} to={`/chats/${c.id}`} className="glass flex items-center gap-3 rounded-[24px] px-3.5 py-3 transition duration-300 hover:bg-white/75 active:scale-[0.99]">
               <KidFace kid={c.otherKid} />
               <div className="min-w-0 flex-1">
