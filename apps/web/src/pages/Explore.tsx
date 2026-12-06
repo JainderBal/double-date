@@ -1,14 +1,14 @@
 import { VoxelAvatar } from '../components/VoxelAvatar';
 import { tagLabel } from '@dd/shared';
-import type { AboutHerView, AskResult, AskSent, AskUpdateView, ExploreItem } from '@dd/shared';
+import type { AboutHerView, AskResult, AskSent, AskUpdateView, ConversationView, ExploreItem, MeetupView, RequestView } from '@dd/shared';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type FormEvent } from 'react';
-import { Link, Navigate } from 'react-router';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router';
 import { moveBackdrop } from '../components/Backdrop';
 import { Avatars, Drift, Thinking, Wire, sceneFor, transition, vt } from '../components/flow';
 import { Empty, ErrorNote, Eyebrow, Halo, SendButton, Spinner } from '../components/ui';
 import { api } from '../lib/api';
-import { country } from '../lib/format';
+import { country, meetDay, meetMonth, meetTimes, meetWeekday } from '../lib/format';
 import { useMe } from '../lib/hooks';
 
 const REASONS_FOR_TOP = 10;
@@ -54,10 +54,32 @@ export function Explore() {
     },
   });
   const updates = useQuery({ queryKey: ['updates'], queryFn: api.updates, enabled: ready });
+  const upcoming = useQuery({ queryKey: ['upcoming'], queryFn: api.upcoming, enabled: ready });
+  const convs = useQuery({ queryKey: ['conversations'], queryFn: api.conversations, enabled: ready });
+  const incoming = useQuery({ queryKey: ['requests', 'in'], queryFn: () => api.requests('in'), enabled: ready });
   const questions = useQuery({ queryKey: ['questions'], queryFn: api.questions, enabled: ready });
 
   const restored: Stage = memory.deck && memory.stage === 'card' ? 'card' : 'home';
-  const [stage, setStage] = useState<Stage>(restored);
+  const [stage, setStageRaw] = useState<Stage>(restored);
+  // Each step is a page in the browser's history (home → ask → matches), so Back walks back through them.
+  const navigate = useNavigate();
+  const location = useLocation();
+  const step = (location.state as { step?: Stage } | null)?.step ?? 'home';
+  const setStage = (s: Stage) => {
+    setStageRaw(s);
+    if (s === 'thinking') return; // a moment, not a page
+    if (s === step) return;
+    // Refining, or starting over from the matches, swaps the page instead of piling up history.
+    const replace = step === 'card' && (s === 'card' || s === 'compose');
+    navigate('/explore', { state: { step: s }, replace });
+  };
+  useEffect(() => {
+    // Back (or forward) landed on another step: show it.
+    if (stage === 'thinking') return;
+    const target: Stage = step === 'card' && !memory.deck ? 'home' : step;
+    if (target !== stage) transition(() => { setOpenId(null); setStageRaw(target); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [step]);
   const [deck, setDeck] = useState<Deck | null>(restored === 'home' ? null : memory.deck);
   const [focus, setFocus] = useState(memory.focus);
   const [more, setMore] = useState(restored === 'home' ? 0 : memory.more); // how far down the chain you've gone
@@ -178,28 +200,40 @@ export function Explore() {
               {greeting()},<br />{kid}
             </h1>
           </div>
-          <div className="mt-8 space-y-2" style={{ animation: 'dd-rise 1s var(--ease-out-soft) 0.6s both' }}>
-            {!!questions.data?.length && (
-              <Link to="/mom" className="glass flex items-center gap-3 rounded-[22px] px-4 py-3 transition active:scale-[0.99]">
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-iris text-[14px] font-semibold text-white">{questions.data.length}</span>
-                <span className="flex-1 text-[14px] leading-snug">
-                  {questions.data.length === 1 ? 'A kid has a question' : 'Kids have questions'} about {mom}
-                  <span className="block text-[12px] text-muted">Answer to help her get found</span>
-                </span>
-                <span className="text-muted">›</span>
-              </Link>
+          <div className="mt-7 space-y-2" style={{ animation: 'dd-rise 1s var(--ease-out-soft) 0.6s both' }}>
+            <Eyebrow className="px-1">Inbox</Eyebrow>
+            <Link to="/mom" className="glass flex items-center gap-3 rounded-[22px] px-4 py-3 transition active:scale-[0.99]">
+              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[14px] font-semibold ${questions.data?.length ? 'bg-iris text-white' : 'bg-white/70 text-muted'}`}>{questions.data?.length ?? 0}</span>
+              <span className="flex-1 text-[14px] leading-snug">
+                {questions.data?.length ? `${questions.data.length === 1 ? 'A kid has a question' : 'Kids have questions'} about ${mom}` : `No questions about ${mom} right now`}
+                <span className="block text-[12px] text-muted">Answer to help her get found</span>
+              </span>
+              <span className="text-muted">›</span>
+            </Link>
+            {(incoming.data ?? []).filter((r) => r.status === 'pending').map((r) => <RequestRow key={r.id} r={r} />)}
+            {updates.data?.filter((u) => u.answer === 'yes').slice(0, 3).map((u) => <Update key={u.id} u={u} canMeet={byId.has(u.momId)} onMeet={() => meet(u)} />)}
+            {!!updates.data?.some((u) => u.answer !== 'yes') && (
+              <p className="px-1 text-[12px] text-muted">
+                {updates.data.filter((u) => u.answer !== 'yes').length} other {updates.data.filter((u) => u.answer !== 'yes').length === 1 ? 'kid' : 'kids'} said no or weren't sure.
+              </p>
             )}
-            {!!updates.data?.length && (
-              <>
-                <Eyebrow className="px-1 pt-3">Heard back</Eyebrow>
-                {/* Yeses are the news; the rest fold into one line. */}
-                {updates.data.filter((u) => u.answer === 'yes').slice(0, 4).map((u) => <Update key={u.id} u={u} canMeet={byId.has(u.momId)} onMeet={() => meet(u)} />)}
-                {updates.data.some((u) => u.answer !== 'yes') && (
-                  <p className="px-1 text-[12px] text-muted">
-                    {updates.data.filter((u) => u.answer !== 'yes').length} other {updates.data.filter((u) => u.answer !== 'yes').length === 1 ? 'kid' : 'kids'} said no or weren't sure.
-                  </p>
-                )}
-              </>
+
+            <Eyebrow className="px-1 pt-4">Meetups</Eyebrow>
+            {upcoming.data?.map((m) => <MeetupRow key={m.id} m={m} conv={convs.data?.find((c) => c.id === m.conversationId)} />)}
+            {convs.data?.filter((c) => !upcoming.data?.some((m) => m.conversationId === c.id)).slice(0, 3).map((c) => (
+              <Link key={c.id} to={`/chats/${c.id}`} className="glass flex items-center gap-3 rounded-[22px] px-3.5 py-3 transition active:scale-[0.99]">
+                <VoxelAvatar id={c.otherKid.id} kind="kid" name={c.otherKid.name} size={36} />
+                <span className="min-w-0 flex-1 text-[14px] leading-snug">
+                  {mom} + {c.otherMom.firstName}
+                  <span className="block truncate text-[12px] text-muted">Plan a tag-along with {c.otherKid.name.split(' ')[0]}</span>
+                </span>
+                {c.unread > 0 && <span className="min-w-5 rounded-full bg-iris px-1.5 text-center text-[11px] leading-5 text-white">{c.unread}</span>}
+              </Link>
+            ))}
+            {!upcoming.data?.length && !convs.data?.length && (
+              <p className="rounded-[22px] border border-white/70 bg-white/35 px-4 py-3 text-[13px] text-muted">
+                No meetups yet. Ask below to find {mom} a friend, then plan a tag-along together.
+              </p>
             )}
           </div>
         </div>
@@ -370,6 +404,44 @@ function AskedNote({ asked }: { asked: AskSent }) {
   );
 }
 
+/** Someone wants to meet your mom: opens your chats, where you say yes or not now. */
+function RequestRow({ r }: { r: RequestView }) {
+  const kid = r.fromKid.name.split(' ')[0];
+  return (
+    <Link to="/chats" className="glass flex items-center gap-3 rounded-[22px] px-3.5 py-3 transition active:scale-[0.99]">
+      <span className="relative flex shrink-0">
+        <VoxelAvatar id={r.fromKid.id} kind="kid" name={kid} size={36} />
+        <span className="absolute -right-0.5 -top-0.5 h-2.5 w-2.5 rounded-full border-2 border-white bg-iris" aria-label="New" />
+      </span>
+      <span className="min-w-0 flex-1 text-[14px] leading-snug">
+        {kid} wants {r.fromMom.firstName} to meet {r.toMom.firstName}
+        {r.note && <span className="block truncate text-[12px] italic text-muted">“{r.note}”</span>}
+      </span>
+      <span className="text-muted">›</span>
+    </Link>
+  );
+}
+
+/** A planned tag-along: the day on a little calendar leaf, what and where, and who's coming. */
+function MeetupRow({ m, conv }: { m: MeetupView; conv?: ConversationView }) {
+  return (
+    <Link to={`/chats/${m.conversationId}`} className="glass relative flex items-center gap-3 overflow-hidden rounded-[22px] px-3.5 py-3 transition active:scale-[0.99]">
+      <span className="pointer-events-none absolute -right-8 -top-10 -z-10 h-28 w-28 rounded-full bg-gradient-to-br from-peach via-rose to-lilac opacity-50 blur-2xl" />
+      <span className="flex w-11 shrink-0 flex-col items-center overflow-hidden rounded-[12px] bg-white/80 text-center leading-none shadow-sm">
+        <span className="w-full bg-iris py-0.5 text-[9px] font-semibold uppercase tracking-wider text-white">{meetMonth(m.startsAt)}</span>
+        <span className="pt-1 text-[17px] font-semibold">{meetDay(m.startsAt)}</span>
+        <span className="pb-1 text-[9px] text-muted">{meetWeekday(m.startsAt)}</span>
+      </span>
+      <span className="min-w-0 flex-1 text-[14px] leading-snug">
+        <span className="font-medium">{m.activityName}</span>{conv ? ` with ${conv.otherMom.firstName}` : ''}
+        <span className="block truncate text-[12px] text-muted">{meetTimes(m.startsAt, m.endsAt)} · {m.place}</span>
+        <span className="block text-[11.5px] text-iris">{m.status === 'confirmed' ? 'Confirmed · remind your mom!' : 'Waiting for the other kid to confirm'}</span>
+      </span>
+      {conv && <VoxelAvatar id={conv.otherKid.id} kind="kid" name={conv.otherKid.name} size={30} />}
+    </Link>
+  );
+}
+
 /** One answer to your ask: "Minji says Young-hee is into salsa dancing." */
 function Update({ u, canMeet, onMeet }: { u: AskUpdateView; canMeet: boolean; onMeet: () => void }) {
   const kid = u.kidName.split(' ')[0];
@@ -491,12 +563,9 @@ function NextCard({ item, line, named, onOpen }: { item: ExploreItem; line: stri
           <VoxelAvatar id={item.kidId} kind="kid" name={item.kidName} size={24} />
           {item.kidName.split(' ')[0]}'s mom
         </span>
-        <span className="relative mt-2 flex items-center gap-3">
-          <VoxelAvatar id={item.momId} kind="mom" name={item.firstName} size={48} />
-          <span className="min-w-0">
-            <span className="block text-[22px] font-semibold leading-tight tracking-[-0.02em]">{item.firstName}</span>
-            <span className="block text-[12px] text-white/70">{country(item.country)}</span>
-          </span>
+        <span className="relative mt-2 block min-w-0">
+          <span className="block text-[22px] font-semibold leading-tight tracking-[-0.02em]">{item.firstName}</span>
+          <span className="block text-[12px] text-white/70">{country(item.country)}</span>
         </span>
         <span className="relative mt-2 line-clamp-2 text-[13.5px] leading-snug text-white/90">{line}</span>
         {shared.length > 0 && (
@@ -571,7 +640,6 @@ function Detail({ item, line, mom, onClose }: { item: ExploreItem; line: string;
       <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/45 to-black/5" />
       <div className="relative flex-1 overflow-y-auto px-6 text-white">
         <div className="stagger flex min-h-full flex-col justify-end pb-4 pt-[22vh]" style={{ '--stagger-base': '250ms' } as CSSProperties}>
-          <VoxelAvatar id={item.momId} kind="mom" name={item.firstName} size={104} className="mb-4 shadow-[0_18px_40px_-16px_rgb(0_0_0/0.6)]" />
           <span className="flex w-fit items-center gap-2 rounded-full border border-white/20 bg-white/12 py-1 pl-1 pr-3 text-[11px] backdrop-blur-xl">
             <VoxelAvatar id={item.kidId} kind="kid" name={item.kidName} size={26} />
             {item.kidName}'s mom · {country(item.country)}

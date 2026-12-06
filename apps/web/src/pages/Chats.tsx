@@ -35,7 +35,8 @@ export function ChatsBody() {
         </Section>
       )}
 
-      {upcoming.data?.map((m) => (
+      {/* The reminder: a confirmed tag-along in the next day and a half. */}
+      {upcoming.data?.filter((m) => m.status === 'confirmed' && Date.parse(m.startsAt) - Date.now() < 36 * 3600_000).map((m) => (
         <Link key={m.id} to={`/chats/${m.conversationId}`} className="mb-3 block">
           <div className="glass relative overflow-hidden rounded-[24px] px-4 py-3 text-sm">
             <span className="pointer-events-none absolute -z-10 -right-8 -top-10 h-28 w-28 rounded-full bg-gradient-to-br from-peach via-rose to-lilac opacity-50 blur-2xl" />
@@ -56,7 +57,7 @@ export function ChatsBody() {
         <Section title="Talking now">
           {list.data.map((c) => (
             <Link key={c.id} to={`/chats/${c.id}`} className="glass flex items-center gap-3 rounded-[24px] px-3.5 py-3 transition duration-300 hover:bg-white/75 active:scale-[0.99]">
-              <MomPair a={c.myMom} b={c.otherMom} />
+              <KidFace kid={c.otherKid} />
               <div className="min-w-0 flex-1">
                 <p className="flex items-baseline justify-between gap-2">
                   <span className="truncate font-medium">{c.myMom.firstName} + {c.otherMom.firstName}</span>
@@ -76,7 +77,7 @@ export function ChatsBody() {
         <Section title="Waiting on them">
           {sent.map((r) => (
             <div key={r.id} className="flex items-center gap-3 rounded-[24px] border border-white/70 bg-white/35 px-3.5 py-3">
-              <MomPair a={r.fromMom} b={r.toMom} faded />
+              <KidFace kid={r.toKid} faded />
               <div className="min-w-0 flex-1">
                 <p className="truncate text-[14px]">{r.fromMom.firstName} + {r.toMom.firstName}</p>
                 <p className="truncate text-[12px] text-muted">Sent to {r.toKid.name.split(' ')[0]}{r.note ? ` · “${r.note}”` : ''}</p>
@@ -99,19 +100,9 @@ function Section({ title, children }: { title: string; children: ReactNode }) {
   );
 }
 
-type MomRef = { id: string; firstName: string };
-
-/** Two moms' voxel heads, overlapping: the pair the chat is about. */
-export function MomPair({ a, b, faded, size = 40 }: { a: MomRef; b: MomRef; faded?: boolean; size?: number }) {
-  return (
-    <span className={cx('relative flex shrink-0', faded && 'opacity-60')} style={{ width: size * 1.55, height: size }}>
-      {[a, b].map((m, i) => (
-        <span key={m.id} className="absolute top-0" style={{ left: i * size * 0.55 }}>
-          <VoxelAvatar id={m.id} kind="mom" name={m.firstName} size={size} />
-        </span>
-      ))}
-    </span>
-  );
+/** The other kid's photo: moms don't get avatars, the kids who set them up do. */
+export function KidFace({ kid, faded, size = 40 }: { kid: { id: string; name: string }; faded?: boolean; size?: number }) {
+  return <VoxelAvatar id={kid.id} kind="kid" name={kid.name} size={size} className={cx('shrink-0', faded && 'opacity-60')} />;
 }
 
 /** A request for your mom: who's asking, their note, and yes or not now. */
@@ -133,7 +124,7 @@ function Incoming({ r }: { r: RequestView }) {
   return (
     <div className="glass glass-strong rounded-[26px] p-4">
       <div className="flex items-center gap-3">
-        <MomPair a={r.toMom} b={r.fromMom} />
+        <KidFace kid={r.fromKid} />
         <p className="text-[15px] leading-snug">
           <span className="font-medium">{r.fromKid.name.split(' ')[0]}</span> wants {r.fromMom.firstName} to meet {r.toMom.firstName}
         </p>

@@ -17,7 +17,8 @@
     "db:link-demo": "tsx prisma/link-demo.ts",
     "db:score-matrix": "tsx prisma/score-matrix.ts",
     "db:demo-reply": "tsx prisma/demo-reply.ts",
-    "db:demo-ask": "tsx prisma/demo-ask.ts"
+    "db:demo-ask": "tsx prisma/demo-ask.ts",
+    "db:demo-home": "tsx prisma/demo-home.ts"
   },
   "dependencies": {
     "@dd/shared": "*",

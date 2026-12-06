@@ -18,7 +18,7 @@ export function Layout() {
   const qc = useQueryClient();
   const me = useMe();
   const navigate = useNavigate();
-  const { pathname } = useLocation();
+  const { pathname, state } = useLocation();
   const [menu, setMenu] = useState(false);
   const incoming = useQuery({ queryKey: ['requests', 'in'], queryFn: () => api.requests('in') });
   const chats = useQuery({ queryKey: ['conversations'], queryFn: api.conversations });
@@ -57,7 +57,11 @@ export function Layout() {
 
   useEffect(() => setMenu(false), [pathname]);
 
-  const home = pathname.startsWith('/explore');
+  const step = (state as { step?: string } | null)?.step;
+  const deeper = pathname.startsWith('/explore') && !!step && step !== 'home'; // asking or looking at matches
+  const home = pathname.startsWith('/explore') && !deeper;
+  // Back steps one page back while there's somewhere in the app to go, else straight home.
+  const back = () => ((window.history.state as { idx?: number } | null)?.idx ? navigate(-1) : navigate('/explore'));
   const inChat = /^\/chats\/./.test(pathname);
   const kid = me.data?.name ?? '';
   const mom = me.data?.mom?.firstName ?? 'your mom';
@@ -69,7 +73,7 @@ export function Layout() {
         <header className="relative z-20 flex items-center justify-between px-5 pt-4" style={{ animation: 'dd-rise 0.9s var(--ease-out-soft) 0.15s both' }}>
           <div className="flex gap-2">
             {!home && (
-              <button type="button" aria-label="Back to Explore" onClick={() => navigate('/explore')} className={cx(round, 'text-2xl')}>‹</button>
+              <button type="button" aria-label="Back" onClick={back} className={cx(round, 'text-2xl')}>‹</button>
             )}
             <button type="button" aria-label="Chats and menu" onClick={() => setMenu(true)} className={round}>
               <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round"><path d="M3.5 6h13M3.5 10h13M3.5 14h8" /></svg>
