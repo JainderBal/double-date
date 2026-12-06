@@ -77,6 +77,8 @@ export function Explore() {
     // Back (or forward) landed on another step: show it.
     if (stage === 'thinking') return;
     const target: Stage = step === 'card' && !memory.deck ? 'home' : step;
+    // Nothing to show for that step any more (e.g. after a reload): make history say home too.
+    if (target !== step) navigate('/explore', { state: { step: target }, replace: true });
     if (target !== stage) transition(() => { setOpenId(null); setStageRaw(target); });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
@@ -611,6 +613,13 @@ function Detail({ item, line, mom, onClose }: { item: ExploreItem; line: string;
       setNoting(false);
     },
   });
+  // Once she's set up, watch for the other kid's yes, then the button opens the chat.
+  const navigate = useNavigate();
+  const out = useQuery({
+    queryKey: ['requests', 'out'], queryFn: () => api.requests('out'), enabled: !!item.requested,
+    refetchInterval: (q) => (q.state.data?.some((r) => r.toMom.id === item.momId && r.conversationId) ? false : 1000),
+  });
+  const accepted = out.data?.find((r) => r.toMom.id === item.momId && r.status === 'accepted' && r.conversationId);
   const about = useMutation({
     mutationFn: (q: string) => api.aboutHer(item.momId, q, thread.map(({ role, content }) => ({ role, content }))),
     onSuccess: (a) => setThread((t) => [...t, { role: 'assistant', content: a.answer, askKid: a.askKid }]),
@@ -705,13 +714,22 @@ function Detail({ item, line, mom, onClose }: { item: ExploreItem; line: string;
         {send.error && <p className="mt-3 rounded-2xl bg-red-500/25 px-4 py-2 text-sm">{(send.error as Error).message}</p>}
         <div className="mt-3 flex items-center gap-3">
           <button type="button" onClick={onClose} aria-label="Back" className={circle}>‹</button>
+          {accepted ? (
+            <button
+              type="button" onClick={() => navigate(`/chats/${accepted.conversationId}`)}
+              className="pop flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink transition active:scale-[0.98]"
+            >
+              🎉 {kid} said yes! Open the chat
+            </button>
+          ) : (
           <button
             type="button" disabled={item.requested || send.isPending} onClick={() => send.mutate()}
             className="flex h-12 flex-1 items-center justify-center gap-2 rounded-full bg-white text-[15px] font-medium text-ink transition active:scale-[0.98] disabled:bg-white/25 disabled:text-white"
           >
             <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M14.5 1.5L7 9M14.5 1.5L10 14.5 7 9 1.5 6l13-4.5z" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" /></svg>
-            {item.requested ? `Sent to ${kid}` : send.isPending ? 'Sending…' : 'Set them up'}
+            {item.requested ? `Sent to ${kid}, waiting for a yes…` : send.isPending ? 'Sending…' : 'Set them up'}
           </button>
+          )}
           <button type="button" onClick={() => setNoting((v) => !v)} aria-label="Add a note" disabled={item.requested} className={circle}>
             {noting ? '×' : '+'}
           </button>

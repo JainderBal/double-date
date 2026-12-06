@@ -9,5 +9,6 @@ import { MeetupsService } from './meetups.service';
   imports: [ChatModule],
   controllers: [MeetupsController],
   providers: [MeetupsService, MeetupRepository, ActivityRepository],
+  exports: [MeetupsService],
 })
 export class MeetupsModule {}

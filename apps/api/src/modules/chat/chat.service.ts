@@ -65,7 +65,11 @@ export class ChatService {
 
   async send(userId: string, conversationId: string, body: string): Promise<MessageView> {
     await this.assertMember(conversationId, userId);
-    return toMessageView(await this.messages.create({ conversationId, senderId: userId, kind: 'text', body }));
+    const view = toMessageView(await this.messages.create({ conversationId, senderId: userId, kind: 'text', body }));
+    // The gateway broadcasts typed messages itself; this is for anyone else listening (the demo partner).
+    const event: ChatMessageEvent = { message: view };
+    this.events.emit('chat.sent', event);
+    return view;
   }
 
   /** Posts a system or meetup card message and broadcasts it (used by MeetupsService). */
