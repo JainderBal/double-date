@@ -93,8 +93,6 @@ export function Layout() {
         <Drawer onClose={() => setMenu(false)}>
           <nav className="mb-6 space-y-1.5">
             <DrawerLink to="/explore" home label="Home" sub="Your inbox and meetups" onGo={() => setMenu(false)} />
-            <DrawerLink to="/explore" state={{ step: 'compose' }} label="Find a friend" sub={`Ask the AI who ${mom} should meet`} onGo={() => setMenu(false)} />
-            <DrawerLink to="/chats" label="All messages" sub="Every conversation and request" badge={unread + pending} />
             <DrawerLink to="/mom" label={`Get to know ${mom}`} sub="Questions from other kids" badge={asked} />
             <DrawerLink to="/me" label="Your circle" sub="Mutuals and invites" />
           </nav>
