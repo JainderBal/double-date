@@ -12,13 +12,13 @@ export const answeredFacts = Prisma.validator<Prisma.Mom$questionsAboutArgs>()({
 
 const HOBBY_PHRASE: Record<string, string> = {
   cooking: 'Loves to cook', gardening: 'Into gardening', walking: 'Someone to walk with', k_dramas: 'Watches K-dramas',
-  bollywood: 'Loves Bollywood', telenovelas: 'Watches telenovelas', reality_tv: 'Into reality TV', sewing: 'Likes to sew',
+  hiking: 'Loves to hike', noraebang: 'Sings at noraebang', reality_tv: 'Into reality TV', sewing: 'Likes to sew',
   dancing: 'Loves to dance', prayer_group: 'Goes to a prayer group', card_games: 'Plays cards', deal_hunting: 'Loves a good deal',
 };
 const PLACE_PHRASE: Record<string, string> = {
-  costco: 'Does Costco runs', asian_grocery: 'Shops at Asian groceries', indian_grocery: 'Shops at Indian groceries',
-  latin_grocery: 'Shops at Latin groceries', farmers_market: 'Goes to the farmers market', mall_walk: 'Walks at the mall',
-  park_loop: 'Walks the park loop', garden_center: 'Visits garden centers', temple_church_gurdwara: 'Goes to temple or gurdwara',
+  costco: 'Does Costco runs', h_mart: 'Shops at H Mart', korean_bakery: 'Stops by the Korean bakery',
+  jjimjilbang: 'Goes to the Korean spa', farmers_market: 'Goes to the farmers market', mall_walk: 'Walks at the mall',
+  park_loop: 'Walks the park loop', garden_center: 'Visits garden centers', church_temple: 'Goes to church or temple',
   fabric_store: 'Shops for fabric',
 };
 const DAY_NAME: Record<string, string> = { mon: 'Monday', tue: 'Tuesday', wed: 'Wednesday', thu: 'Thursday', fri: 'Friday', sat: 'Saturday', sun: 'Sunday' };
@@ -38,7 +38,7 @@ export function describe(m: MomWithProfile) {
   };
 }
 
-/** Plain phrases for what she's like: "Speaks Punjabi", "Does Costco runs", "Free Saturday mornings". */
+/** Plain phrases for what she's like: "Speaks Korean", "Does Costco runs", "Free Saturday mornings". */
 export function phrasesFor(m: MomWithProfile): string[] {
   const p = m.profile;
   const langs = [m.firstLanguage, ...m.otherLanguages].filter((l) => l.toLowerCase() !== 'english').map((l) => `Speaks ${title(l)}`);

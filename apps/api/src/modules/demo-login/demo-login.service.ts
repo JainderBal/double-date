@@ -2,8 +2,8 @@ import { Injectable } from '@nestjs/common';
 import { SupabaseAuthClient } from '../../clients/supabase-auth.client';
 import { NotFoundError } from '../../common/domain-errors';
 
-/** The seeded test kid (Harman, mom Kulwant), who is mutuals with the sample moms. */
-const DEMO_USER = { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'harman@demo.test' };
+/** The seeded test kid (Chris, mom Mi-ran), who is mutuals with the sample moms. */
+const DEMO_USER = { id: 'aaaaaaaa-0000-4000-8000-000000000001', email: 'chris@demo.test' };
 const TTL_SECONDS = 12 * 60 * 60;
 // Seeded sample kids (prisma/seed.ts). Nobody real has these ids, so signing in as one exposes no real account.
 const SAMPLE_KID = /^00000000-0000-4000-8000-\d{12}$/;

@@ -146,7 +146,7 @@ export function Explore() {
   }
 
 
-  /** Straight to one mom's card, e.g. from "Simran says Harpreet loves salsa". */
+  /** Straight to one mom's card, e.g. from "Minji says Young-hee loves salsa". */
   function meet(u: AskUpdateView) {
     if (!byId.has(u.momId)) return;
     const line = `${u.kidName.split(' ')[0]} says yes, she's into ${u.topic}.${u.detail ? ` “${u.detail}”` : ''}`;
@@ -370,7 +370,7 @@ function AskedNote({ asked }: { asked: AskSent }) {
   );
 }
 
-/** One answer to your ask: "Simran says Harpreet is into salsa dancing." */
+/** One answer to your ask: "Minji says Young-hee is into salsa dancing." */
 function Update({ u, canMeet, onMeet }: { u: AskUpdateView; canMeet: boolean; onMeet: () => void }) {
   const kid = u.kidName.split(' ')[0];
   const text = u.answer === 'yes' ? `${kid} says ${u.momFirstName} is into ${u.topic}`

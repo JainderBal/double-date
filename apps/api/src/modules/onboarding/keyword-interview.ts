@@ -54,25 +54,25 @@ const HOBBY_WORDS: Record<Hobby, RegExp> = {
   gardening: /\b(garden\w*|plants?)\b/,
   walking: /\b(walk\w*)\b/,
   k_dramas: /\b(k-?dramas?|korean (drama|show)s?)\b/,
-  bollywood: /\b(bollywood|hindi (movies?|films?|songs?))\b/,
-  telenovelas: /\b(telenovelas?|novelas?)\b/,
+  hiking: /\b(hik\w*|trails?|mountains?)\b/,
+  noraebang: /\b(noraebang|karaoke|sing\w*|choir)\b/,
   reality_tv: /\b(reality (tv|shows?))\b/,
   sewing: /\b(sew\w*|knit\w*|stitch\w*|embroider\w*|crochet\w*)\b/,
-  dancing: /\b(danc\w*|salsa|bhangra|garba)\b/,
-  prayer_group: /\b(pray\w*|bible|satsang|path|kirtan|bhajan)\b/,
-  card_games: /\b(cards?|mahjong|rummy|teen patti)\b/,
+  dancing: /\b(danc\w*|salsa|zumba)\b/,
+  prayer_group: /\b(pray\w*|bible|cell group|devotion\w*)\b/,
+  card_games: /\b(cards?|hwatu|go-?stop|baduk|mahjong)\b/,
   deal_hunting: /\b(deals?|coupons?|sales?|bargain\w*)\b/,
 };
 const PLACE_WORDS: Record<Tagalong, RegExp> = {
   costco: /\bcostco\b/,
-  asian_grocery: /\b(asian (grocery|market|store)|h ?mart|99 ranch|ranch 99)\b/,
-  indian_grocery: /\b(indian (grocery|store|market)|patel brothers|desi store)\b/,
-  latin_grocery: /\b(latin\w* (grocery|market|store)|mercado|carniceria)\b/,
+  h_mart: /\b(h ?mart|korean (grocery|market|store)|asian (grocery|market|store)|99 ranch)\b/,
+  korean_bakery: /\b(paris baguette|tous les jours|bakery)\b/,
+  jjimjilbang: /\b(jjimjilbang|korean spa|spa|sauna)\b/,
   farmers_market: /\bfarmers'? market\b/,
   mall_walk: /\bmall\b/,
   park_loop: /\bpark\b/,
   garden_center: /\b(garden center|nursery|home depot)\b/,
-  temple_church_gurdwara: /\b(temple|church|gurdwara|mosque|mandir|masjid)\b/,
+  church_temple: /\b(church|temple)\b/,
   fabric_store: /\b(fabric|joann)\b/,
 };
 const DAY_WORDS: [RegExp, Day[]][] = [
@@ -85,7 +85,7 @@ const TIME_WORDS: [RegExp, [string, string]][] = [
   [/\bmornings?\b/, ['09:00', '12:00']], [/\bafternoons?\b/, ['13:00', '16:00']], [/\bevenings?\b/, ['17:00', '20:00']],
 ];
 
-const HOBBY_LABEL: Partial<Record<Hobby, string>> = { k_dramas: 'K-dramas', bollywood: 'Bollywood', reality_tv: 'reality TV' };
+const HOBBY_LABEL: Partial<Record<Hobby, string>> = { k_dramas: 'K-dramas', reality_tv: 'reality TV' };
 
 const pick = <T extends string>(text: string, words: Record<T, RegExp>, order: readonly T[]) => order.filter((k) => words[k].test(text));
 

@@ -103,8 +103,7 @@ export function avatarSpec(id: string, kind: Kind, culture?: Culture): AvatarSpe
   let wrap: AvatarSpec['wrap'] = 'none';
   const w = r();
   if (mom) {
-    if (/sikh|punjab/.test(community) && w < 0.85) wrap = 'chunni';
-    else if (/muslim|islam/.test(community) && w < 0.75) wrap = 'hijab';
+    if (/muslim|islam/.test(community) && w < 0.75) wrap = 'hijab';
     else if (region === 'west_africa' && w < 0.6) wrap = 'gele';
   }
   const wrapColor = pick(r, VIVID);

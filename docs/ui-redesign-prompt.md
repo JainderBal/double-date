@@ -11,11 +11,11 @@ I'm redesigning the UI of a hackathon web app called **Double Date**. I'll attac
 Second-generation adult kids set up their immigrant moms with new mom friends. **The kids are the users.** Moms never get accounts and only their first names are shown.
 
 1. A kid signs in with an emailed 6-digit code (Supabase Auth).
-2. **Mom setup (selections):** the mom's first name, the language she's most at home in, her other languages, her English level (very little / gets by / comfortable), the country she grew up in, an optional community (e.g. Sikh, Jalisco, Tamil), and her home ZIP.
+2. **Mom setup (selections):** the mom's first name, the language she's most at home in, her other languages, her English level (very little / gets by / comfortable), the country she grew up in, an optional community (e.g. Busan, Korean Methodist), and her home ZIP.
 3. **Interview (AI chat):** Claude asks the kid about the mom in three topics, in order: **personality → routine (her week) → hobbies**. When done, the kid taps Finish and Claude turns the chat into her profile card: personality tags, hobbies, places she already goes, free time windows and a two-sentence summary.
 4. **Explore:** a feed of moms belonging to the kid's **mutuals** (friends who accepted an invite link), ranked by a 0–100 match score. The score weights **language 35, culture 25, interests 20, routine 15, distance 5**. Each card has a one-line "why they'd click" reason that Claude writes in the background, so it can be missing for a few seconds or entirely.
 5. **Request:** the kid taps "Set them up" (optional note) → the other kid sees it in Requests → Accept opens a chat between **the two kids**.
-6. **Chat:** the kids plan a side-by-side **tag-along**, a low-pressure outing the moms already do (Costco run, Indian grocery run, mall walk, park loop, gurdwara/temple/church event…), with both kids there, like a double date with their moms. "Plan a tag-along" suggests up to 3 times that fit both moms' free windows. One kid proposes (activity, place, start/end); the **other** kid confirms. Afterwards either kid records how it went, and if the moms swapped numbers they've "graduated" 🎓.
+6. **Chat:** the kids plan a side-by-side **tag-along**, a low-pressure outing the moms already do (Costco run, H Mart run, mall walk, park loop, church or temple event…), with both kids there, like a double date with their moms. "Plan a tag-along" suggests up to 3 times that fit both moms' free windows. One kid proposes (activity, place, start/end); the **other** kid confirms. Afterwards either kid records how it went, and if the moms swapped numbers they've "graduated" 🎓.
 
 The tone is warm, family-like and a bit playful. The current palette is cream, clay/terracotta, sage and saffron, with a serif display font (Fraunces) and Inter for body text. Replace it if the references say otherwise.
 
@@ -74,8 +74,8 @@ InviteView { code; expiresAt }
 
 Fixed tag lists (in `packages/shared/src/tags.ts`; `tagLabel()` gives display names):
 - Personality: warm, talkative, quiet, funny, organized, spontaneous, caring, direct, curious, homebody
-- Hobbies: cooking, gardening, walking, k_dramas, bollywood, telenovelas, reality_tv, sewing, dancing, prayer_group, card_games, deal_hunting
-- Tag-alongs: costco, asian_grocery, indian_grocery, latin_grocery, farmers_market, mall_walk, park_loop, garden_center, temple_church_gurdwara, fabric_store
+- Hobbies: cooking, gardening, walking, k_dramas, hiking, noraebang, reality_tv, sewing, dancing, prayer_group, card_games, deal_hunting
+- Tag-alongs: costco, h_mart, korean_bakery, jjimjilbang, farmers_market, mall_walk, park_loop, garden_center, church_temple, fabric_store
 - Countries: `COUNTRIES` in `countries.ts` (31 entries, each with a world region)
 
 Note: the Explore feed doesn't currently return the other mom's personality tags, hobbies or free windows; it returns only `summary` and `sharedTags`. If a reference design shows more, tell me and we'll extend `ExploreItem`.
@@ -116,7 +116,7 @@ TZ=America/Los_Angeles
 
 Then, from `apps/api` with that env loaded: `npx prisma migrate deploy`, `npx tsx prisma/seed.ts`; insert a user `aaaaaaaa-0000-4000-8000-000000000001` with a finished mom; run `npx tsx prisma/link-demo.ts`; build with `npx nest build` and start with `node dist/main.js`. Run the web app with `VITE_API_URL=http://localhost:3999 npm run dev -w @dd/web -- --port 5199 --strictPort`.
 
-To sign in without Supabase, sign an HS256 JWT with the secret above (sub = that user id, iss `http://localhost:54321/auth/v1`, aud `authenticated`) using `jose` from `apps/api`. Store it as a Supabase session in `localStorage['sb-localhost-auth-token']`. The `aaaaaaaa…`/Kulwant test user is mutuals with 12 seeded sample moms (Manjit 98, Harpreet 95, …), so Explore is full. Requests and Chats start empty: send a request, then sign a second token for sample kid `00000000-0000-4000-8000-000000000002` to accept it and see the chat.
+To sign in without Supabase, sign an HS256 JWT with the secret above (sub = that user id, iss `http://localhost:54321/auth/v1`, aud `authenticated`) using `jose` from `apps/api`. Store it as a Supabase session in `localStorage['sb-localhost-auth-token']`. The `aaaaaaaa…`/Chris test user is in a network with the seeded sample moms (Mi-kyung, Young-hee, …), so Explore is full. Requests and Chats start empty: send a request, then sign a second token for sample kid `00000000-0000-4000-8000-000000000002` to accept it and see the chat.
 
 Before you finish: `npm run typecheck`, `npm run lint`, `npm test` and `npm run build` from the repo root must pass. Screenshot each redesigned screen at phone width (375×812) and on desktop.
 

@@ -15,7 +15,7 @@ const STARTERS = [
   'a mom who plays cards on Sundays',
   'someone who bakes bread',
   'a friend for crossword puzzles',
-  'someone who sings Bollywood karaoke',
+  'someone who sings at noraebang',
   'a mom who feeds the birds every morning',
 ];
 

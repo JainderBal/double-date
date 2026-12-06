@@ -10,8 +10,8 @@ import { SAMPLES, ZIPS, type Sample } from './seed-data';
 const db = new PrismaClient();
 
 const MINUTES: Record<Tagalong, number> = {
-  costco: 90, asian_grocery: 60, indian_grocery: 60, latin_grocery: 60, farmers_market: 90,
-  mall_walk: 60, park_loop: 45, garden_center: 60, temple_church_gurdwara: 120, fabric_store: 60,
+  costco: 90, h_mart: 60, korean_bakery: 45, jjimjilbang: 120, farmers_market: 90,
+  mall_walk: 60, park_loop: 45, garden_center: 60, church_temple: 120, fabric_store: 60,
 };
 
 // link-demo.ts finds sample kids by this prefix.

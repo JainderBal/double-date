@@ -24,7 +24,7 @@ export const SendRequestBody = z.object({
 const Criterion = z.string().trim().min(2).max(120);
 /**
  * An ask to the matchmaker. Either one free-text prompt ("someone who loves Costco runs near Fremont") or a stack
- * of criteria the kid builds up and trims ("someone to walk with", "speaks Punjabi"), newest last.
+ * of criteria the kid builds up and trims ("someone to walk with", "speaks Korean"), newest last.
  */
 export const AskBody = z
   .object({ prompt: Criterion.optional(), criteria: z.array(Criterion).min(1).max(6).optional() })
@@ -164,7 +164,7 @@ export interface AskSent {
 export interface AskResult {
   picks: AskPick[];
   asked: AskSent | null;
-  /** More things to add to the ask, drawn from what the moms in your network are like, e.g. "Speaks Punjabi". */
+  /** More things to add to the ask, drawn from what the moms in your network are like, e.g. "Speaks Korean". */
   refine: string[];
   /** 'ai' normally; 'keywords' when the AI was unreachable and a simple word match stood in. */
   source: 'ai' | 'keywords';
@@ -183,7 +183,7 @@ export interface AboutHerView {
 /** A question the agent is asking you about your mom, on another kid's behalf. */
 export interface QuestionView {
   id: string;
-  /** Already about her by name, e.g. "Does Harpreet enjoy salsa dancing?" */
+  /** Already about her by name, e.g. "Does Young-hee enjoy salsa dancing?" */
   question: string;
   topic: string;
   momFirstName: string;

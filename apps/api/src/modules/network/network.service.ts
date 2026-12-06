@@ -101,7 +101,7 @@ export class NetworkService {
   }
 }
 
-/** "Does your mom enjoy salsa?" → "Does Harpreet enjoy salsa?" */
+/** "Does your mom enjoy salsa?" → "Does Young-hee enjoy salsa?" */
 export function aboutHer(question: string, firstName: string): string {
   const named = question.replace(/\byour mom\b/gi, firstName).replace(/\byour mother\b/gi, firstName);
   return named === question ? `About ${firstName}: ${question}` : named;
