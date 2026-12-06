@@ -204,7 +204,7 @@ function MeetupCard({ meetup, myId, otherName }: { meetup: MeetupView; myId?: st
   const status = meetup.graduated ? { label: 'Graduated', cls: 'bg-mint-soft text-mint' } : STATUS[meetup.status] ?? STATUS.proposed;
 
   return (
-    <div className="glass glass-strong relative mx-auto my-4 w-[94%] animate-rise overflow-hidden rounded-[26px]">
+    <div className="glass glass-strong relative mx-auto my-4 w-[94%] animate-rise overflow-clip rounded-[26px]">
       <span className="pointer-events-none absolute -right-10 -top-12 h-36 w-36 rounded-full bg-gradient-to-br from-peach via-rose to-lilac opacity-45 blur-2xl" />
       <div className="relative flex">
         <div className="flex w-[78px] shrink-0 flex-col items-center justify-center border-r border-dashed border-ink/15 py-4">

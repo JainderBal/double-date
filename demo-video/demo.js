@@ -4,8 +4,8 @@
 // ============================================================================================
 // TIMING (seconds)
 // ============================================================================================
-const END_T = 70.4;      // end card starts
-const TOTAL = 78;
+const END_T = 72.0;      // end card starts
+const TOTAL = 79.6;
 
 const USERS = {
   daniel: { name: 'Daniel', role: "Eun-hee's kid", photo: 'capture/kids/6.jpg', color: '#997791', ink: '#ffffff', grad: 'linear-gradient(135deg,#AE87AA,#997791)' },
@@ -21,34 +21,34 @@ const SWITCHES = [ // the wipe starts at t; the new user's screen is under it fr
 // rise: elements that animate in after the screen arrives (text to find, '@aria-label', 'ph:placeholder', '$css').
 const SCENES = [
   { s: '00-splash', t: 0.0, enter: 'none', rise: ['$.pearl', 'Eomma', 'A friend who speaks her language'] },
-  { s: '01-home', t: 3.4, enter: 'blur', rise: ['Sun, Dec 6', 'Good morning', 'Kids have questions about Eun-hee', 'Heard back', 'Grace says', 'Jenny says', 'ph:Type a message'] },
+  { s: '01-home', t: 3.4, enter: 'blur', rise: ['Sun, Dec 6', 'Good afternoon', 'Kids have questions about Eun-hee', 'Kevin wants Ok-soon', 'Eric says Jung-sook', 'H Mart run', 'ph:Type a message'] },
   { s: '03-typed', t: 7.2, enter: 'fade' },
   { s: '04-thinking', t: 9.7, enter: 'fade' },
   { s: '05-result', t: 11.0, enter: 'fade', rise: ['Open · ask about Young-hee', 'Add to what she'] },
   // Next match: one more card joins the chain below, the screen scrolls down to it, then back up.
-  { s: '05b-next', t: 13.6, enter: 'fade', rise: ['Mi-sook'], riseAt: 13.7, scroll: [[13.8, 0], [14.9, 250], [16.2, 250], [16.9, 0]] },
+  { s: '05b-next', t: 13.6, enter: 'fade', rise: ['Jung-sook knows everyone'], riseAt: 13.7, scroll: [[13.8, 0], [14.9, 250], [16.2, 250], [16.9, 0]] },
   { s: '07-add-typed', t: 17.2, enter: 'fade' },
   { s: '08-thinking2', t: 19.1, enter: 'fade' },
   { s: '09-asked', t: 20.2, enter: 'fade', rise: ["Nobody's profile says"] },
-  { s: '10-minji-home', t: 24.7, enter: 'wipe', rise: ['Sun, Dec 6', 'Good morning', 'A kid has a question about Young-hee'], riseAt: 25.6 },
-  { s: '12-minji-typed', t: 27.8, enter: 'push', rise: ['Hi Minji!', 'Is Young-hee into salsa?', 'Yes'] },
-  { s: '13-minji-answered', t: 32.5, enter: 'fade', rise: [{ f: 'Yes! She goes to salsa', k: 'pop' }, { f: 'Love that!', k: 'pop', d: 0.7 }, { f: 'Is Young-hee into hiking?', k: 'pop', d: 1.4 }, { f: 'Not sure', k: 'rise', d: 1.8 }] },
-  { s: '14-heard-back', t: 36.7, enter: 'wipe', rise: ['Sun, Dec 6', 'Good morning', 'Kids have questions about Eun-hee', 'Heard back', { f: 'Minji says Young-hee', k: 'pop' }, 'Grace says', 'Jenny says'], riseAt: 37.6 },
+  { s: '10-minji-home', t: 24.7, enter: 'wipe', rise: ['Sun, Dec 6', 'Good afternoon', 'A kid has a question about Young-hee'], riseAt: 25.6 },
+  { s: '12-minji-typed', t: 27.8, enter: 'push', rise: ['Hi Minji!', 'Does Young-hee enjoy salsa dancing?', 'Yes'] },
+  { s: '13-minji-answered', t: 32.5, enter: 'fade', rise: [{ f: 'Yes! She goes to salsa', k: 'pop' }, { f: 'Love that!', k: 'pop', d: 0.7 }, { f: 'Does Young-hee go to the Korean spa?', k: 'pop', d: 1.4 }, { f: 'Not sure', k: 'rise', d: 1.8 }] },
+  { s: '14-heard-back', t: 36.7, enter: 'wipe', rise: ['Sun, Dec 6', 'Good afternoon', 'Kids have questions about Eun-hee', 'Kevin wants Ok-soon', { f: 'Minji says Young-hee', k: 'pop' }, 'Eric says Jung-sook'], riseAt: 37.6 },
   { s: '15-meet', t: 41.6, enter: 'fade', rise: ['Open · ask about Young-hee'] },
   { s: '16-detail', t: 44, enter: 'grow', rise: ['Young-hee makes the banchan', 'Ask about Young-hee', "What's Young-hee like?"] },
   { s: '17-asking', t: 46.4, enter: 'fade' },
-  { s: '18-answer', t: 47.6, enter: 'fade', rise: [{ f: 'Young-hee and Eun-hee have', k: 'pop' }] },
+  { s: '18-answer', t: 47.6, enter: 'fade', rise: [{ f: 'Yes, I think Young-hee', k: 'pop' }] },
   { s: '19-sent', t: 50.2, enter: 'fade' },
-  { s: '15c-meet-sent', t: 52.6, enter: 'pop' },
-  { s: '20-menu', t: 53.8, enter: 'drawer' },
-  { s: '21-chat-empty', t: 55.2, enter: 'push', rise: ["You're connected!", 'Break the ice', 'Hi Minji!', 'Free this weekend?'] },
-  { s: '22-chat-msg', t: 56.8, enter: 'fade', rise: [{ f: 'Our moms would get along so well', k: 'pop' }] },
-  { s: '23-plan', t: 58.2, enter: 'sheet' },
-  { s: '24-propose', t: 59.8, enter: 'fade' },
-  { s: '25-place', t: 60.8, enter: 'fade' },
-  { s: '26-proposed', t: 62.8, enter: 'fade', rise: [{ f: 'Waiting for Minji', k: 'rise' }] },
-  { s: '27-confirmed', t: 64.8, enter: 'fade', rise: [{ f: 'Confirmed', k: 'pop' }, { f: 'They swapped numbers', k: 'rise', d: 0.3 }, { f: 'Confirmed: Park loop', k: 'rise', d: 0.6 }] },
-  { s: '28-graduated', t: 67, enter: 'fade', rise: [{ f: 'Graduated', k: 'pop' }, { f: "They don't need you anymore", k: 'rise', d: 0.2 }, { f: 'The moms swapped numbers', k: 'pop', d: 0.6 }] },
+  { s: '19b-accepted', t: 51.7, enter: 'fade', rise: [{ f: 'Minji accepted', k: 'pop' }] },
+  { s: '21-chat', t: 53.3, enter: 'push', rise: ["You're connected!", { f: 'Hi! Yes, Young-hee would love that', k: 'pop', d: 0.5 }] },
+  { s: '22-chat-msg', t: 56.2, enter: 'fade', rise: [{ f: "She's free Tuesday", k: 'pop' }] },
+  { s: '22b-reply', t: 57.4, enter: 'fade', rise: [{ f: 'Great! How about we plan', k: 'pop' }] },
+  { s: '23-plan', t: 59.4, enter: 'sheet' },
+  { s: '24-propose', t: 61.0, enter: 'fade' },
+  { s: '25-place', t: 62.0, enter: 'fade' },
+  { s: '26-proposed', scrollEnd: true, t: 63.9, enter: 'fade', rise: [{ f: 'Waiting for Minji', k: 'rise' }] },
+  { s: '27-confirmed', scrollEnd: true, t: 65.6, enter: 'fade', rise: [{ f: 'Confirmed', k: 'pop' }, { f: 'They swapped numbers', k: 'rise', d: 0.3 }, { f: 'Confirmed: Park loop', k: 'rise', d: 0.6 }, { f: 'Confirmed! My mom', k: 'pop', d: 1.1 }] },
+  { s: '28-graduated', scrollEnd: true, t: 68.8, enter: 'fade', rise: [{ f: 'Graduated', k: 'pop' }, { f: "They don't need you anymore", k: 'rise', d: 0.2 }, { f: 'The moms swapped numbers', k: 'pop', d: 0.6 }] },
 ];
 
 // Typing, letter by letter with a caret. The screen's captured input holds the finished text.
@@ -56,7 +56,8 @@ const TYPING = [
   { s: '03-typed', f: 'ph:Who should Eun-hee meet?', text: 'Someone to walk with', t0: 7.7, t1: 9.0 },
   { s: '07-add-typed', f: 'ph:and also…', text: 'loves salsa', t0: 17.8, t1: 18.7 },
   { s: '12-minji-typed', f: 'ph:Or say it in your own words', text: 'Yes! She goes to salsa class every Friday', t0: 29.9, t1: 31.9 },
-  { s: '25-place', f: 'ph:Costco, Fremont Blvd', text: 'Las Palmas Park, Sunnyvale', t0: 61, t1: 62.4 },
+  { s: '21-chat', f: 'ph:Message Minji', text: "She's free Tuesday and Saturday mornings!", t0: 54.4, t1: 55.8 },
+  { s: '25-place', f: 'ph:Costco, Fremont Blvd', text: 'Central Park, Fremont', t0: 62.2, t1: 63.3 },
 ];
 
 // Taps: a finger dot comes in, presses, ripples; the control dips slightly.
@@ -72,15 +73,14 @@ const TAPS = [
   { t: 43.8, s: '15-meet', f: 'Open · ask about Young-hee' },
   { t: 46.2, s: '16-detail', f: 'Would she get along with Eun-hee?' },
   { t: 50, s: '18-answer', f: 'Set them up' },
-  { t: 52.4, s: '19-sent', f: '@Back' },
-  { t: 53.6, s: '15c-meet-sent', f: '@Chats and menu' },
-  { t: 55, s: '20-menu', f: 'Eun-hee + Young-hee' },
-  { t: 56.6, s: '21-chat-empty', f: 'Our moms would get along so well' },
-  { t: 58, s: '22-chat-msg', f: '@Plan a tag-along' },
-  { t: 59.6, s: '23-plan', f: 'Park loop' },
-  { t: 60.6, s: '24-propose', f: 'ph:Costco, Fremont Blvd' },
-  { t: 62.6, s: '25-place', f: 'Propose' },
-  { t: 66.8, s: '27-confirmed', f: 'They swapped numbers' },
+  { t: 53.1, s: '19b-accepted', f: 'Minji accepted' },
+  { t: 54.2, s: '21-chat', f: 'ph:Message Minji' },
+  { t: 56.0, s: '21-chat', f: '@Send' },
+  { t: 59.2, s: '22b-reply', f: '@Plan a tag-along' },
+  { t: 60.8, s: '23-plan', f: 'Park loop' },
+  { t: 61.8, s: '24-propose', f: 'ph:Costco, Fremont Blvd' },
+  { t: 63.7, s: '25-place', f: 'Propose' },
+  { t: 68.6, s: '27-confirmed', f: 'They swapped numbers' },
 ];
 
 // Overlapping circles slide together (then a two-note pluck).
@@ -97,22 +97,24 @@ const CAPTIONS = [
   { t0: 13.8, t1: 16.6, text: 'Keep going down the list' },
   { t0: 17.4, t1: 19.8, text: 'Add what matters to her' },
   { t0: 20.4, t1: 23.6, text: 'No one knows? It asks around' },
-  { t0: 26.2, t1: 29.3, text: "Other kids get the question" },
+  { t0: 26.2, t1: 29.3, text: 'Other kids get the question' },
   { t0: 29.8, t1: 35.4, text: 'Every answer teaches it more' },
   { t0: 38.4, t1: 41.3, text: 'You hear back at home' },
   { t0: 41.8, t1: 45.6, text: 'Meet the mom who fits' },
   { t0: 46, t1: 49.7, text: 'Ask anything about her' },
-  { t0: 50.1, t1: 53.4, text: 'Set them up in one tap' },
-  { t0: 55.4, t1: 58, text: 'Chat with her kid' },
-  { t0: 58.4, t1: 62.6, text: 'Plan a tag-along together' },
-  { t0: 63.1, t1: 66.6, text: 'Confirmed for Tuesday morning' },
-  { t0: 67.2, t1: 70.2, text: "Then they don't need you" },
+  { t0: 50.1, t1: 51.6, text: 'Set them up in one tap' },
+  { t0: 52, t1: 53.6, text: 'Minji says yes' },
+  { t0: 54, t1: 57.2, text: 'Chat with her kid' },
+  { t0: 57.6, t1: 59.2, text: 'She writes right back' },
+  { t0: 59.6, t1: 63.6, text: 'Plan a tag-along together' },
+  { t0: 64.2, t1: 68.4, text: 'Confirmed for Tuesday morning' },
+  { t0: 69, t1: 71.8, text: "Then they don't need you" },
 ];
 
 // Camera: arrives at each target at t, moving over dur (default 1.4 s); z is the zoom.
 const CAM = [
   { t: 1.4, z: 1 },
-  { t: 4.8, s: '01-home', f: 'Good morning', z: 1.08 },
+  { t: 4.8, s: '01-home', f: 'Good afternoon', z: 1.08 },
   { t: 8.0, s: '03-typed', f: 'ph:Who should Eun-hee meet?', z: 1.14 },
   { t: 10.4, z: 1.02 },
   { t: 12.2, s: '05-result', f: 'Open · ask about Young-hee', z: 1.08 },
@@ -127,16 +129,17 @@ const CAM = [
   { t: 39.2, s: '14-heard-back', f: 'Minji says Young-hee', z: 1.18 },
   { t: 42.6, s: '15-meet', f: 'Minji says yes', z: 1.1 },
   { t: 45.2, s: '16-detail', f: 'Young-hee makes the banchan', z: 1.06 },
-  { t: 48.6, s: '18-answer', f: 'Young-hee and Eun-hee have', z: 1.14 },
-  { t: 51, s: '19-sent', f: 'Sent to Minji', z: 1.14 },
-  { t: 54.4, s: '20-menu', f: 'Eun-hee + Young-hee', z: 1.1 },
-  { t: 57.2, s: '22-chat-msg', f: 'Our moms would get along so well', z: 1.12 },
-  { t: 59, s: '23-plan', f: 'These fit both moms', z: 1.1 },
-  { t: 61.6, s: '25-place', f: 'ph:Costco, Fremont Blvd', z: 1.16 },
-  { t: 63.8, s: '26-proposed', f: 'Waiting for Minji', z: 1.14 },
-  { t: 65.6, s: '27-confirmed', f: 'Park loop', z: 1.12 },
-  { t: 68, s: '28-graduated', f: "They don't need you", z: 1.16 },
-  { t: 70.4, z: 1 },
+  { t: 48.6, s: '18-answer', f: 'Yes, I think Young-hee', z: 1.14 },
+  { t: 50.9, s: '19-sent', f: 'Sent to Minji', z: 1.14 },
+  { t: 52.4, s: '19b-accepted', f: 'Minji accepted', z: 1.18 },
+  { t: 54.8, s: '21-chat', f: 'Hi! Yes, Young-hee would love that', z: 1.1 },
+  { t: 58.0, s: '22b-reply', f: 'Great! How about we plan', z: 1.12 },
+  { t: 60.2, s: '23-plan', f: 'These fit both moms', z: 1.1 },
+  { t: 62.8, s: '25-place', f: 'ph:Costco, Fremont Blvd', z: 1.16 },
+  { t: 64.8, s: '26-proposed', f: 'Waiting for Minji', z: 1.14 },
+  { t: 67.2, s: '27-confirmed', f: 'Confirmed! My mom', z: 1.12 },
+  { t: 69.8, s: '28-graduated', f: "They don't need you", z: 1.16 },
+  { t: 72.0, z: 1 },
 ];
 
 const TAGLINE = 'Find your mom a friend';
@@ -256,6 +259,10 @@ function plan() {
   return { scenes, taps, typing, merges, cam, marquees, auroras, voxels };
 }
 
+/** A chat that had scrolled to its newest message in the app: scroll its message list to the end. */
+const toEnd = (L) => { const box = L.querySelector('.overflow-y-auto'); if (box) box.scrollTop = box.scrollHeight; };
+function scrollEnds() { for (const sc of SCENES) if (sc.scrollEnd) toEnd(S.layers[layerId(sc)]); }
+
 function dur(enter) {
   return { none: 0, blur: 0.7, fade: 0.32, push: 0.55, pop: 0.5, grow: 0.6, sheet: 0.55, drawer: 0.55, wipe: 0 }[enter] ?? 0.3;
 }
@@ -302,6 +309,7 @@ function pose(t) {
     L.style.opacity = op;
     L.style.filter = blur > 0.05 ? `blur(${blur}px)` : (dim > 0.001 ? `brightness(${1 - dim})` : '');
     L.style.transform = `translateX(${tx}px) scale(${scale})`;
+    if (sc.scrollEnd) toEnd(L);
     if (sc.scroll) { // scroll the app inside the phone, between [time, px] keyframes
       const k = sc.scroll;
       let y = k[0][1];
@@ -492,6 +500,7 @@ function events() {
   S.end.querySelector('.tag').innerHTML = TAGLINE.split(' ').map((w) => `<span class="w">${w} </span>`).join('');
   await document.fonts.ready;
   for (const L of Object.values(S.layers)) L.style.display = 'block';
+  scrollEnds();
   rectOf = measure();
   PLAN = plan();
   for (const x of [...PLAN.taps.map((p) => p.el), ...PLAN.cam.filter((c) => c.f).map((c) => block(find(c.s, c.f)))]) rectOf(x);

@@ -9,7 +9,7 @@ const dir = path.dirname(new URL(import.meta.url).pathname);
 const kit = path.join(dir, 'sfx');
 fs.mkdirSync(kit, { recursive: true });
 const SR = 48000;
-const TOTAL = 78;
+const TOTAL = 79.6;
 const ff = (args) => execFileSync('ffmpeg', ['-y', '-loglevel', 'error', ...args], { stdio: ['ignore', 'pipe', 'pipe'] }).toString();
 
 // Each sound: an aevalsrc expression (t in seconds), its length, and optional extra filters. No bells, no bed.
