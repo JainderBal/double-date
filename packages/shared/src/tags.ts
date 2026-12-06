@@ -6,26 +6,26 @@ export const PERSONALITY = [
 ] as const;
 
 export const HOBBIES = [
-  'cooking', 'gardening', 'walking', 'k_dramas', 'bollywood', 'telenovelas',
+  'cooking', 'gardening', 'walking', 'k_dramas', 'hiking', 'noraebang',
   'reality_tv', 'sewing', 'dancing', 'prayer_group', 'card_games', 'deal_hunting',
 ] as const;
 
 // Places she already goes; each doubles as a side-by-side outing in the catalog.
 export const TAGALONGS = [
-  'costco', 'asian_grocery', 'indian_grocery', 'latin_grocery', 'farmers_market',
-  'mall_walk', 'park_loop', 'garden_center', 'temple_church_gurdwara', 'fabric_store',
+  'costco', 'h_mart', 'korean_bakery', 'jjimjilbang', 'farmers_market',
+  'mall_walk', 'park_loop', 'garden_center', 'church_temple', 'fabric_store',
 ] as const;
 
 export const TAGALONG_NAMES: Record<Tagalong, string> = {
   costco: 'Costco run',
-  asian_grocery: 'Asian grocery run',
-  indian_grocery: 'Indian grocery run',
-  latin_grocery: 'Latin grocery run',
+  h_mart: 'H Mart run',
+  korean_bakery: 'Korean bakery stop',
+  jjimjilbang: 'Korean spa day',
   farmers_market: 'Farmers market',
   mall_walk: 'Mall walk',
   park_loop: 'Park loop',
   garden_center: 'Garden center',
-  temple_church_gurdwara: 'Temple, church or gurdwara event',
+  church_temple: 'Church or temple event',
   fabric_store: 'Fabric store',
 };
 

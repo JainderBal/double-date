@@ -3,7 +3,7 @@ import { aboutHer } from './network.service';
 
 describe('aboutHer', () => {
   it('puts her name where the question says "your mom"', () => {
-    expect(aboutHer('Does your mom enjoy salsa dancing?', 'Harpreet')).toBe('Does Harpreet enjoy salsa dancing?');
+    expect(aboutHer('Does your mom enjoy salsa dancing?', 'Young-hee')).toBe('Does Young-hee enjoy salsa dancing?');
     expect(aboutHer('Would Your Mother like a walk?', 'Lan')).toBe('Would Lan like a walk?');
   });
 

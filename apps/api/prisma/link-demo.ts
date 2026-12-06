@@ -18,7 +18,7 @@ const FRIENDS: [number, number][] = [
   [1, 2], [1, 3], [2, 4], [2, 6], [3, 7], [3, 12], [4, 12], [5, 6], [5, 11], [5, 13], [6, 13], [6, 14], [7, 10], [7, 11],
   [8, 9], [8, 12], [9, 10], [13, 15], [13, 16], [13, 19], [14, 17], [15, 18], [16, 19], [17, 20], [18, 20],
 ];
-// A real kid's own mutuals: Simran, Gurpreet, Daniel, Kevin, Andrea, Ethan. Everyone else is a friend of a friend, or further.
+// A real kid's own mutuals: Sarah, Eric, Daniel, Kevin, Christine, Ethan. Everyone else is a friend of a friend, or further.
 const REAL_FRIENDS = [1, 2, 6, 7, 8, 11];
 
 type MomRow = NonNullable<Awaited<ReturnType<typeof loadMom>>>;

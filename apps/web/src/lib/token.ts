@@ -1,7 +1,7 @@
 export const API_URL = (import.meta.env.VITE_API_URL as string | undefined) ?? 'http://localhost:3000';
 
 /**
- * Demo build: there's no sign-in. The app is always the seeded test kid (Harman, mom Kulwant). The API hands
+ * Demo build: there's no sign-in. The app is always the seeded test kid (Chris, mom Mi-ran). The API hands
  * out that kid's token from /demo-login (only when DEMO_LOGIN=true there), and it's kept until it expires.
  */
 const KEY = 'dd.demoToken';

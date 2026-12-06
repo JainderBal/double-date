@@ -7,8 +7,7 @@ import { api } from '../lib/api';
 import { useMe } from '../lib/hooks';
 
 const LANGUAGES = [
-  'Punjabi', 'Hindi', 'Gujarati', 'Urdu', 'Bengali', 'Tamil', 'Telugu', 'Malayalam', 'Marathi', 'Korean', 'Mandarin',
-  'Cantonese', 'Vietnamese', 'Tagalog', 'Spanish', 'Portuguese', 'Arabic', 'Farsi', 'Russian', 'Japanese',
+  'Korean', 'English', 'Japanese', 'Mandarin',
 ];
 const ENGLISH_LABEL: Record<(typeof ENGLISH_LEVELS)[number], string> = {
   none: 'Very little', some: 'Gets by', fluent: 'Comfortable',
@@ -53,14 +52,14 @@ export function MomSetup() {
 
       <form onSubmit={submit} className="glass mt-6 space-y-4 rounded-[28px] p-5">
         <Field label="Her first name" hint="First name only. Other kids see this.">
-          <Input required maxLength={40} value={form.firstName} onChange={set('firstName')} placeholder="Harpreet" />
+          <Input required maxLength={40} value={form.firstName} onChange={set('firstName')} placeholder="Young-hee" />
         </Field>
         <Field label="Language she's most at home in">
-          <Input required list="langs" value={form.firstLanguage} onChange={set('firstLanguage')} placeholder="Punjabi" />
+          <Input required list="langs" value={form.firstLanguage} onChange={set('firstLanguage')} placeholder="Korean" />
           <datalist id="langs">{LANGUAGES.map((l) => <option key={l} value={l} />)}</datalist>
         </Field>
         <Field label="Other languages she speaks" hint="Comma separated, optional">
-          <Input value={form.otherLanguages} onChange={set('otherLanguages')} placeholder="Hindi, Urdu" />
+          <Input value={form.otherLanguages} onChange={set('otherLanguages')} placeholder="English" />
         </Field>
         <Field label="Her English">
           <div className="grid grid-cols-3 gap-2">
@@ -84,7 +83,7 @@ export function MomSetup() {
             <Input required inputMode="numeric" pattern="\d{5}" maxLength={5} value={form.zip} onChange={set('zip')} placeholder="94536" />
           </Field>
         </div>
-        <Field label="Community" hint="Optional: region, faith or group, e.g. Sikh, Jalisco, Tamil">
+        <Field label="Community" hint="Optional: hometown, church or temple, e.g. Busan, Korean Methodist">
           <Input maxLength={60} value={form.community} onChange={set('community')} />
         </Field>
         <ErrorNote error={create.error} />
