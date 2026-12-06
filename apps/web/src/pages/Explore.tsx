@@ -732,7 +732,7 @@ function Detail({ item, line, mom, onClose }: { item: ExploreItem; line: string;
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block text-[15px] font-medium leading-tight">{kid} accepted</span>
-                <span className="block truncate text-[12px] text-muted">Open your chat to plan a tag-along</span>
+                <span className="block truncate text-[12px] text-muted">Your chat is ready</span>
               </span>
               <span className="text-[13px] font-medium text-iris">Open ›</span>
             </button>
@@ -745,9 +745,12 @@ function Detail({ item, line, mom, onClose }: { item: ExploreItem; line: string;
             {item.requested ? `Sent to ${kid}, waiting for a yes…` : send.isPending ? 'Sending…' : 'Set them up'}
           </button>
           )}
-          <button type="button" onClick={() => setNoting((v) => !v)} aria-label="Add a note" disabled={item.requested} className={circle}>
-            {noting ? '×' : '+'}
-          </button>
+          {/* The note is only for before you send; after that the pill gets the whole row. */}
+          {!item.requested && (
+            <button type="button" onClick={() => setNoting((v) => !v)} aria-label="Add a note" className={circle}>
+              {noting ? '×' : '+'}
+            </button>
+          )}
         </div>
       </div>
     </div>
